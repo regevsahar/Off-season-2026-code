@@ -24,6 +24,8 @@ import frc.robot.commands.Automations.ShooterAutomation;
 import frc.robot.commands.Conveyance.BallsToIntakeCMD;
 import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
+import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
+import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
 import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
 import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
@@ -74,10 +76,11 @@ public class RobotContainer {
 
     private final HoodCMD hood = new HoodCMD(hooder);
     private final ShooterCMD shoot = new ShooterCMD(shooter);
+    private final OpenIntakeCMD openIntake = new OpenIntakeCMD(intake);
+    private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
     private final BallsToIntakeCMD ballsToIntake = new BallsToIntakeCMD(conveyance);
-    private final IntakeBallRollerCMD intakeBallRoller = new IntakeBallRollerCMD(intakeRoller);
-    private final OutakeBallRollerCMD OutakeBallRoller = new OutakeBallRollerCMD(intakeRoller);
+   
 
     public final GridMap fieldGrid;
 
@@ -122,8 +125,8 @@ public class RobotContainer {
     private void configsDriver() {
         drivetrain.setDefaultCommand(
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(driver.getLeftYDriver() * MaxSpeed) 
-                    .withVelocityY(driver.getLeftXDriver() * MaxSpeed) 
+                drive.withVelocityX(-driver.getLeftYDriver() * MaxSpeed) 
+                    .withVelocityY(-driver.getLeftXDriver() * MaxSpeed) 
                     .withRotationalRate(-driver.getRightXYDriver() * MaxAngularRate) 
             )
         );
@@ -160,12 +163,12 @@ public class RobotContainer {
         operator.x().whileTrue(ballsToThroat);
         operator.b().whileTrue(ballsToIntake);
 
-        operator.rightBumper().whileTrue(shooterAutomation);
-        operator.leftBumper().whileTrue(intakeAutomation);
-        operator.leftTrigger().whileTrue(outakeAutomation);
-
-        operator.povUp().whileTrue(intakeBallRoller);
-        operator.povDown().whileTrue(OutakeBallRoller);
+        operator.rightBumper().whileTrue(intakeAutomation);
+        operator.leftBumper().whileTrue(outakeAutomation);
+        operator.leftTrigger().whileTrue(shooterAutomation);
+        
+        operator.povUp().whileTrue(openIntake);
+        operator.povDown().whileTrue(closeIntake);
 
     }
 

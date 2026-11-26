@@ -4,7 +4,7 @@ import frc.lib.util.TunableNumber;
 
 public class HoodConstants {
     public final static int HOOD_MOTOR_PORT = 2;
-    public final static TunableNumber targetArc = new TunableNumber("targetArc", 0.0);
+    public final static TunableNumber targetArc = new TunableNumber("targetArc", 30.0); // start: 30, end: 82
     public static final TunableNumber kHoodP = new TunableNumber("Shooter/Real/kP", 19.5);
     public static final TunableNumber kHoodI = new TunableNumber("Shooter/Real/kI", 0.1);
     public static final TunableNumber kHoodD = new TunableNumber("Shooter/Real/kD", 0.33);
