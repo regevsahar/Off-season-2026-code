@@ -10,8 +10,8 @@ public final class Constants {
     public static final int kOperatorControllerPort = 1;
 
     public static final class SwerveConstants {
-        public static final double trackWidth = 0.56;//TODO:Must be update
-        public static final double wheelBase = 0.56;//TODO:Must be update
+        public static final double trackWidth = 0.558;
+        public static final double wheelBase = 0.558;
         
         public static final SwerveDriveKinematics swerveKinematics =
         new SwerveDriveKinematics(
