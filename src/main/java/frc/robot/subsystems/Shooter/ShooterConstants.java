@@ -8,7 +8,6 @@ public final class ShooterConstants {
     public static final InterpolatingDoubleTreeMap DISTANCE_TO_RPM_MAP = new InterpolatingDoubleTreeMap();
 
     static {
-        
         // distance -> rpm
         DISTANCE_TO_RPM_MAP.put(1.0, 0.0);
         DISTANCE_TO_RPM_MAP.put(1.5, 0.0);
@@ -22,8 +21,9 @@ public final class ShooterConstants {
     }
 
 
-    public final static int MASTER_MOTOR_PORT = 17;
-    public final static int SLAVE_MOTOR_PORT = 3;
+    public final static int RIGHT_MASTER_MOTOR_PORT = 17;
+    public final static int RIGHT_SLAVE_MOTOR_PORT = 16;
+    public final static int LEFT_SLAVE_MOTOR_PORT = 3;
     public final static TunableNumber targetRpm = new TunableNumber("targetRpm", 0.0);
     public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.1);
     public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.0);

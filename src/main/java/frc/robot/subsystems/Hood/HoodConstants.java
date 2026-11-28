@@ -8,17 +8,16 @@ public class HoodConstants {
     public static final InterpolatingDoubleTreeMap DISTANCE_TO_ARC_MAP = new InterpolatingDoubleTreeMap();
 
     static {
-        
         // distance -> arc
-        DISTANCE_TO_ARC_MAP.put(1.0, 0.0);
-        DISTANCE_TO_ARC_MAP.put(1.5, 0.0);
-        DISTANCE_TO_ARC_MAP.put(2.0, 0.0);
-        DISTANCE_TO_ARC_MAP.put(2.5, 0.0);
-        DISTANCE_TO_ARC_MAP.put(3.0, 0.0);
-        DISTANCE_TO_ARC_MAP.put(3.5, 0.0);
-        DISTANCE_TO_ARC_MAP.put(4.0, 0.0);
-        DISTANCE_TO_ARC_MAP.put(4.5, 0.0);
-        DISTANCE_TO_ARC_MAP.put(5.0, 0.0);
+        DISTANCE_TO_ARC_MAP.put(1.0, 30.0);
+        DISTANCE_TO_ARC_MAP.put(1.5, 30.0);
+        DISTANCE_TO_ARC_MAP.put(2.0, 30.0);
+        DISTANCE_TO_ARC_MAP.put(2.5, 30.0);
+        DISTANCE_TO_ARC_MAP.put(3.0, 30.0);
+        DISTANCE_TO_ARC_MAP.put(3.5, 30.0);
+        DISTANCE_TO_ARC_MAP.put(4.0, 30.0);
+        DISTANCE_TO_ARC_MAP.put(4.5, 30.0);
+        DISTANCE_TO_ARC_MAP.put(5.0, 30.0);
     }
 
 
