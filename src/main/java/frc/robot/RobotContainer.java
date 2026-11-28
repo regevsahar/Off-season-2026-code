@@ -11,7 +11,6 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -26,8 +25,6 @@ import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
-import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
-import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -168,7 +165,7 @@ public class RobotContainer {
         operator.leftTrigger().whileTrue(shooterAutomation);
         
         operator.povUp().whileTrue(openIntake);
-        operator.povDown().whileTrue(closeIntake);
+        operator.povDown().onFalse(closeIntake);
 
     }
 

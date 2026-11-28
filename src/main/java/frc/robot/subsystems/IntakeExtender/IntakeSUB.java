@@ -26,6 +26,7 @@ public class IntakeSUB extends SubsystemBase {
     
     configureTalonFX();
     resetPosition();
+    setTargetPosition(IntakeConstants.closeTargetPosition);
   }
 
   private void configureTalonFX() {

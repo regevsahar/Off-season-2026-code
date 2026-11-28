@@ -30,6 +30,6 @@ public class CloseIntakeCMD extends Command {
 
   @Override
   public boolean isFinished() {
-    return intake.isAtTargetPosition(IntakeConstants.closeTargetPosition);
+    return false;
   }
 }
