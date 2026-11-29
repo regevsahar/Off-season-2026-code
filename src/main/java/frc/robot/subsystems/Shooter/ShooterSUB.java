@@ -25,11 +25,12 @@ public class ShooterSUB extends SubsystemBase {
   private final VelocityVoltage velocityControl = new VelocityVoltage(0);
   private final VoltageOut voltageControl = new VoltageOut(0);
   private final SysIdRoutine m_sysIdRoutine;
+  private double targetRpm = 0.0;
   
   private final TalonFX rightMasterMotor;
   private final TalonFX rightSlaveMotor;
   private final TalonFX leftMotorSlave;
-
+  
   public ShooterSUB() {
     rightMasterMotor = new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
     rightSlaveMotor = new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
@@ -66,9 +67,7 @@ public class ShooterSUB extends SubsystemBase {
   public void configMotors() {
     TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
 
-    rightMasterMotor.setNeutralMode(NeutralModeValue.Coast);
-    leftMotorSlave.setNeutralMode(NeutralModeValue.Coast);
-
+    talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     talonFXConfig.Slot0.kP = ShooterConstants.kShooterP.get();
     talonFXConfig.Slot0.kI = ShooterConstants.kShooterI.get();
     talonFXConfig.Slot0.kD = ShooterConstants.kShooterD.get();
@@ -77,9 +76,11 @@ public class ShooterSUB extends SubsystemBase {
     talonFXConfig.Slot0.kV = ShooterConstants.kShooterV.get();
 
     StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
-    StatusCode statusSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
+    StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
+    StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
     for (int i = 0; i < 5; i++) {
-      if (statusMaster.isOK() && statusSlave.isOK()) {
+      
+      if (statusMaster.isOK() && statusRightSlave.isOK() && statusLeftSlave.isOK()) {
         return;
       }
     }
@@ -98,7 +99,13 @@ public class ShooterSUB extends SubsystemBase {
   }
 
   public void setTargetRpm(double rpmRotations) {
-    rightMasterMotor.setControl(velocityControl.withVelocity(rpmRotations / 60));
+    this.targetRpm = rpmRotations;
+    rightMasterMotor.setControl(velocityControl.withVelocity(targetRpm / 60));
+  }
+
+  public void setTargetByDistance(double distanceMeters) {
+    double calculatedRpm = ShooterConstants.DISTANCE_TO_RPM_MAP.get(distanceMeters);
+    setTargetRpm(calculatedRpm);
   }
 
   public double getCurrentRpm() {
@@ -106,7 +113,7 @@ public class ShooterSUB extends SubsystemBase {
   }
 
   public boolean isAtTarget() {
-    return Math.abs(ShooterConstants.targetRpm.get() - getCurrentRpm()) < ShooterConstants.kRpmTolerance;
+    return Math.abs(targetRpm - getCurrentRpm()) < ShooterConstants.kRpmTolerance;
   }
 
   public void resetRpm() {
@@ -114,7 +121,8 @@ public class ShooterSUB extends SubsystemBase {
   }
 
   public void stop() {
-    rightMasterMotor.setControl(new DutyCycleOut(0));
+    targetRpm = 0.0;
+    rightMasterMotor.setControl(dutyCycleControl.withOutput(0));
   }
 
   @Override
@@ -129,6 +137,7 @@ public class ShooterSUB extends SubsystemBase {
     }
 
     SmartDashboard.putNumber("Shooter/RPM", getCurrentRpm());
+    SmartDashboard.putNumber("Shooter/TargetRPM", targetRpm);
     SmartDashboard.putBoolean("Shooter/isTarget", isAtTarget());
 
   }

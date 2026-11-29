@@ -10,13 +10,18 @@ import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
 import frc.robot.subsystems.Hood.HoodSUB;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
+import frc.robot.subsystems.Vision.PoseEstimator;
 
 public class ShooterAutomation extends ParallelCommandGroup {
-  public ShooterAutomation(ShooterSUB shooter, HoodSUB hood, ConveyanceSUB conveyance, ShooterConveyanceSUB shooterConveyance) {
+  public ShooterAutomation(
+      ShooterSUB shooter,
+      HoodSUB hood,
+      ConveyanceSUB conveyance,
+      ShooterConveyanceSUB shooterConveyance,
+      PoseEstimator poseEstimator) {
     addCommands(
-      
-      new ShooterCMD(shooter),
-      new HoodCMD(hood),
+      new ShooterCMD(shooter, poseEstimator),
+      new HoodCMD(hood, poseEstimator),
       new WaitUntilCommand(() -> shooter.isAtTarget() && hood.isAtTarget())
       .andThen(
         new ShooterConveyanceCMD(shooterConveyance)

@@ -5,7 +5,7 @@ import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceConstants;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
 
 public class ShooterConveyanceCMD extends Command {
-  private ShooterConveyanceSUB shooterConveyance = new ShooterConveyanceSUB(); 
+  private ShooterConveyanceSUB shooterConveyance; 
 
   public ShooterConveyanceCMD(ShooterConveyanceSUB shooterConveyance) {
     this.shooterConveyance = shooterConveyance;

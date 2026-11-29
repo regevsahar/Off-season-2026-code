@@ -5,7 +5,7 @@ import frc.robot.subsystems.IntakeRoller.IntakeRollerConstants;
 import frc.robot.subsystems.IntakeRoller.IntakeRollerSUB;
 
 public class OutakeBallRollerCMD extends Command {
-  private IntakeRollerSUB intakeRoller = new IntakeRollerSUB();
+  private IntakeRollerSUB intakeRoller;
 
   public OutakeBallRollerCMD(IntakeRollerSUB intakeRoller) {
     this.intakeRoller = intakeRoller;

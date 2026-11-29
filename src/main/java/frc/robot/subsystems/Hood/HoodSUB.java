@@ -11,6 +11,7 @@ import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.MathUtil;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -21,7 +22,7 @@ public class HoodSUB extends SubsystemBase {
   private final PositionVoltage positionControl = new PositionVoltage(0);
 
   private final TalonFX hoodMotor;
-  
+  private double targetArc = HoodConstants.MIN_ARC;
 
   public HoodSUB() {
     hoodMotor = new TalonFX(HoodConstants.HOOD_MOTOR_PORT, new CANBus(Constants.CanivoreName));
@@ -32,7 +33,7 @@ public class HoodSUB extends SubsystemBase {
   public void configMotor(){
     TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
     
-    hoodMotor.setNeutralMode(NeutralModeValue.Brake);
+    talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     talonFXConfig.Slot0.kP = HoodConstants.kHoodP.get();
     talonFXConfig.Slot0.kI = HoodConstants.kHoodI.get();
     talonFXConfig.Slot0.kD = HoodConstants.kHoodD.get();
@@ -40,8 +41,8 @@ public class HoodSUB extends SubsystemBase {
     talonFXConfig.Slot0.kA = HoodConstants.kHoodA.get();
     talonFXConfig.Slot0.kV = HoodConstants.kHoodV.get();
 
-    StatusCode status = hoodMotor.getConfigurator().apply(talonFXConfig);
     for (int i = 0; i < 5; i++){
+      StatusCode status = hoodMotor.getConfigurator().apply(talonFXConfig);
       if (status.isOK()) {
         return;
       }
@@ -53,15 +54,21 @@ public class HoodSUB extends SubsystemBase {
   }
 
   public void setTargetArc(double arcDegrees) {
-    hoodMotor.setControl(positionControl.withPosition(arcToRotations(arcDegrees)));
+    targetArc = MathUtil.clamp(arcDegrees, HoodConstants.MIN_ARC, HoodConstants.MAX_ARC);
+    hoodMotor.setControl(positionControl.withPosition(arcToRotations(targetArc)));
   }
 
+  public void setTargetByDistance(double distanceMeters) {
+    double calculatedArc = HoodConstants.DISTANCE_TO_ARC_MAP.get(distanceMeters);
+    setTargetArc(calculatedArc);  
+  }
+  
   public double getCurrentPosition() {
     return hoodMotor.getPosition().getValueAsDouble();
   }
 
   public boolean isAtTarget() {
-    return Math.abs(HoodConstants.targetArc.get() - rotationsToArc(getCurrentPosition())) < HoodConstants.kArcTolerance;
+    return Math.abs(targetArc - rotationsToArc(getCurrentPosition())) < HoodConstants.kArcTolerance;
   }
 
   public void resetPosition() {
@@ -73,7 +80,7 @@ public class HoodSUB extends SubsystemBase {
   }
 
   public void stop() {
-    hoodMotor.setControl(new DutyCycleOut(0));
+    hoodMotor.setControl(dutyCycleControl.withOutput(0));
   }
 
 
@@ -100,6 +107,7 @@ public class HoodSUB extends SubsystemBase {
     SmartDashboard.putNumber("Hood/Rotation", getCurrentPosition());
     SmartDashboard.putNumber("Hood/Arc", rotationsToArc(getCurrentPosition()));
     SmartDashboard.putBoolean("Hood/isTarget", isAtTarget());
+    SmartDashboard.putNumber("Hood/TargetArc", targetArc);
 
   }
 }

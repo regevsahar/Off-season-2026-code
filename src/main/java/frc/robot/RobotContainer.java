@@ -10,7 +10,9 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.PS5Controller;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -25,6 +27,8 @@ import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
+import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
+import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -46,14 +50,12 @@ public class RobotContainer {
     // ------------------ Controllers ------------------ //
 
     private final AdaptiveDriverController driver =  new AdaptiveDriverController();
-    private final CommandXboxController operator = new CommandXboxController(Constants.kOperatorControllerPort);
+    private final CommandPS5Controller operator = new CommandPS5Controller(Constants.kOperatorControllerPort);
 
 
     // ------------------ Vision ------------------ //
 
     public final PoseEstimator poseEstimator = new PoseEstimator();
-    public final CommandSwerveDrivetrain s_Swerve = TunerConstants.createDrivetrain(poseEstimator);
-    public final Telemetry telemetry = new Telemetry(MaxSpeed);
     public final LimelightSub limelight = new LimelightSub(CameraConstants.limelight3name);
     public final LimelightSub limelight2 = new LimelightSub(CameraConstants.limelight4name);
     public final AlignToPoseSub AlignToPoseSub = new AlignToPoseSub();
@@ -71,8 +73,8 @@ public class RobotContainer {
 
     // ------------------ Command ------------------ //
 
-    private final HoodCMD hood = new HoodCMD(hooder);
-    private final ShooterCMD shoot = new ShooterCMD(shooter);
+    private final HoodCMD hood = new HoodCMD(hooder, poseEstimator);
+    private final ShooterCMD shoot = new ShooterCMD(shooter, poseEstimator);
     private final OpenIntakeCMD openIntake = new OpenIntakeCMD(intake);
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
@@ -84,7 +86,7 @@ public class RobotContainer {
 
     // ------------------ Automations ------------------ //
 
-    private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance);
+    private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, poseEstimator);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
 
@@ -153,20 +155,12 @@ public class RobotContainer {
     }
 
     private void configureOperator() {
-        operator.y().whileTrue(hood);
+        operator.L2().whileTrue(intakeAutomation);
+        operator.L1().whileTrue(outakeAutomation);
 
-        operator.a().whileTrue(shoot);
+        operator.R2().whileTrue(shooterAutomation);
 
-        operator.x().whileTrue(ballsToThroat);
-        operator.b().whileTrue(ballsToIntake);
-
-        operator.rightBumper().whileTrue(intakeAutomation);
-        operator.leftBumper().whileTrue(outakeAutomation);
-        operator.leftTrigger().whileTrue(shooterAutomation);
-        
-        operator.povUp().whileTrue(openIntake);
-        operator.povDown().onFalse(closeIntake);
-
+        operator.square().onFalse(closeIntake);        
     }
 
 
