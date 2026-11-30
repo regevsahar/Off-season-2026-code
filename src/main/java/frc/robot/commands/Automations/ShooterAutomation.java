@@ -6,11 +6,11 @@ import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
 import frc.robot.commands.ShooterConveyance.ShooterConveyanceCMD;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
 import frc.robot.subsystems.Hood.HoodSUB;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
-import frc.robot.subsystems.Vision.PoseEstimator;
 
 public class ShooterAutomation extends ParallelCommandGroup {
   public ShooterAutomation(
@@ -18,10 +18,10 @@ public class ShooterAutomation extends ParallelCommandGroup {
       HoodSUB hood,
       ConveyanceSUB conveyance,
       ShooterConveyanceSUB shooterConveyance,
-      PoseEstimator poseEstimator) {
+      CommandSwerveDrivetrain drivetrain) {
     addCommands(
-      new ShooterCMD(shooter, poseEstimator),
-      new HoodCMD(hood, poseEstimator),
+      new ShooterCMD(shooter, drivetrain),
+      new HoodCMD(hood, drivetrain),
       new WaitUntilCommand(() -> shooter.isAtTarget() && hood.isAtTarget())
       .andThen(
         new ShooterConveyanceCMD(shooterConveyance)

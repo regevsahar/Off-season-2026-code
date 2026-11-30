@@ -5,21 +5,21 @@
 package frc.robot.commands.Hood;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.Vision.PoseEstimator;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Hood.HoodConstants;
 import frc.robot.subsystems.Hood.HoodSUB;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class HoodCMD extends Command {
   private final HoodSUB hoodSub;
-  private final PoseEstimator poseEstimator;
+  private final CommandSwerveDrivetrain drivetrain;
 
   private double distance;
   
   /** Creates a new HoodCMD. */
-  public HoodCMD(HoodSUB hood, PoseEstimator poseEstimator) {
+  public HoodCMD(HoodSUB hood, CommandSwerveDrivetrain drivetrain) {
     this.hoodSub = hood;
-    this.poseEstimator = poseEstimator;
+    this.drivetrain = drivetrain;
     addRequirements(hoodSub);
   }
 
@@ -30,7 +30,7 @@ public class HoodCMD extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    distance = poseEstimator.getDistanceFromHub();
+    distance = drivetrain.getDistanceFromHub();
     hoodSub.setTargetByDistance(distance);
   }
 

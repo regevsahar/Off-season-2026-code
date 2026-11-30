@@ -10,10 +10,8 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.PS5Controller;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.lib.util.AdaptiveDriverController;
@@ -28,8 +26,6 @@ import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
-import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
-import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -39,82 +35,66 @@ import frc.robot.subsystems.IntakeExtender.IntakeSUB;
 import frc.robot.subsystems.IntakeRoller.IntakeRollerSUB;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
-import frc.robot.subsystems.Vision.LimelightSub;
-import frc.robot.subsystems.Vision.PoseEstimator;
-import frc.robot.subsystems.Vision.VisionConstants.CameraConstants;
 import frc.robot.subsystems.Vision.AlignToPoseSub;
+import frc.robot.subsystems.Vision.VisionConstants.CameraConstants;
+import frc.robot.subsystems.Vision.VisionSub;
 
 public class RobotContainer {
-    
+
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
-    
+    private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond);
+
+    // ------------------ Swerve ------------------ //
+
+    private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
+            .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1)
+            .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+    private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
+    private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
+
+    private final Telemetry logger = new Telemetry(MaxSpeed);
+
+    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+
     // ------------------ Controllers ------------------ //
 
-    private final AdaptiveDriverController driver =  new AdaptiveDriverController();
+    private final AdaptiveDriverController driver = new AdaptiveDriverController();
     private final CommandPS5Controller operator = new CommandPS5Controller(Constants.kOperatorControllerPort);
-
 
     // ------------------ Vision ------------------ //
 
-    public final PoseEstimator poseEstimator = new PoseEstimator();
-    public final LimelightSub limelight = new LimelightSub(CameraConstants.limelight3name);
-    public final LimelightSub limelight2 = new LimelightSub(CameraConstants.limelight4name);
+    public final VisionSub vision = new VisionSub(CameraConstants.limelight4name, drivetrain);
     public final AlignToPoseSub AlignToPoseSub = new AlignToPoseSub();
-
 
     // ------------------ Subsystems ------------------ //
 
-    private final HoodSUB hooder = new HoodSUB(); 
+    private final HoodSUB hooder = new HoodSUB();
     private final ShooterSUB shooter = new ShooterSUB();
     private final ShooterConveyanceSUB shooterConveyance = new ShooterConveyanceSUB();
     private final ConveyanceSUB conveyance = new ConveyanceSUB();
     private final IntakeSUB intake = new IntakeSUB();
     private final IntakeRollerSUB intakeRoller = new IntakeRollerSUB();
 
+    // ------------------ Commands ------------------ //
 
-    // ------------------ Command ------------------ //
-
-    private final HoodCMD hood = new HoodCMD(hooder, poseEstimator);
-    private final ShooterCMD shoot = new ShooterCMD(shooter, poseEstimator);
+    private final HoodCMD hood = new HoodCMD(hooder, drivetrain);
+    private final ShooterCMD shoot = new ShooterCMD(shooter, drivetrain);
     private final OpenIntakeCMD openIntake = new OpenIntakeCMD(intake);
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
     private final BallsToIntakeCMD ballsToIntake = new BallsToIntakeCMD(conveyance);
-   
 
     public final GridMap fieldGrid;
 
-
     // ------------------ Automations ------------------ //
 
-    private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, poseEstimator);
+    private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, drivetrain);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
     private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
 
-
-    // ------------------ Swarve ------------------ //
-    
-    private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond);
-
-    private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
-            .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) 
-            .withDriveRequestType(DriveRequestType.OpenLoopVoltage); 
-    private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
-    private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
-
-    private final Telemetry logger = new Telemetry(MaxSpeed);
-
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(poseEstimator);
-
-
-
     public RobotContainer() {
-
         fieldGrid = FieldGridLoader.load("FieldGrid.json");
-
-        poseEstimator.addLimelight(limelight);
-        poseEstimator.addLimelight(limelight2);
         configureBindings();
     }
 
@@ -126,19 +106,16 @@ public class RobotContainer {
     private void configsDriver() {
         drivetrain.setDefaultCommand(
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driver.getLeftYDriver() * MaxSpeed) 
-                    .withVelocityY(-driver.getLeftXDriver() * MaxSpeed) 
-                    .withRotationalRate(-driver.getRightXYDriver() * MaxAngularRate) 
+                drive.withVelocityX(-driver.getLeftYDriver() * MaxSpeed)
+                    .withVelocityY(-driver.getLeftXDriver() * MaxSpeed)
+                    .withRotationalRate(-driver.getRightXYDriver() * MaxAngularRate)
             )
         );
-
-        
 
         final var idle = new SwerveRequest.Idle();
         RobotModeTriggers.disabled().whileTrue(
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
-
 
         driver.aButton().whileTrue(drivetrain.applyRequest(() -> brake));
         driver.bButton().whileTrue(drivetrain.applyRequest(() ->
@@ -152,8 +129,6 @@ public class RobotContainer {
 
         driver.leftBumperButton().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
-
-        
     }
 
     private void configureOperator() {
@@ -162,12 +137,11 @@ public class RobotContainer {
 
         operator.R2().whileTrue(shooterAutomation);
 
-        operator.square().onFalse(closeIntake);   
-        operator.circle().whileTrue(openIntake);     
+        operator.square().onFalse(closeIntake);
+        operator.circle().whileTrue(openIntake);
 
         operator.povUp().onTrue(openAndCloseIntakeAutomations);
     }
-
 
     public Command getAutonomousCommand() {
         return null;

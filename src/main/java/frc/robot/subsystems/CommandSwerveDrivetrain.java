@@ -19,7 +19,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -32,9 +31,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
-import frc.robot.subsystems.Vision.PoseEstimator;
+import frc.lib.util.FieldUtils.FieldPoses;
 
 /**
  * Class that extends the Phoenix 6 SwerveDrivetrain class and implements
@@ -47,8 +45,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
-    private PoseEstimator estimator;
-    private SwerveDriveOdometry swerveOdometry;
     private Field2d field = new Field2d();
 
      
@@ -138,17 +134,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      */
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
-        PoseEstimator estimator,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, modules);
         if (Utils.isSimulation()) {
             startSimThread();
         }
-        this.estimator = estimator;
-        swerveOdometry =
-        new SwerveDriveOdometry(
-            Constants.SwerveConstants.swerveKinematics, getGyroYaw(), getModulePositions());
+        
         PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
         SmartDashboard.putData("Field", field);
     }
@@ -277,14 +269,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
   }
 
   public Pose2d getPose() {
-    return this.estimator.getEstimatedPosition();
+    return getState().Pose;
   }
 
   /**
    * @return The current robot pose from the WPILib odometry.
    */
-  public Pose2d getOdometryPose() {
-    return swerveOdometry.getPoseMeters();
+  public double getDistanceFromHub() {
+    return getPose().getTranslation().getDistance(FieldPoses.getHubPosByAliiance());
   }
 
   /**
@@ -311,12 +303,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
   /** Resets field-centric driving so the current heading becomes forward. */
   public void zeroHeading() {
     seedFieldCentric();
-  }
-
-  @Override
-  public void resetPose(Pose2d pose) {
-    super.resetPose(pose);
-    swerveOdometry.resetPosition(getGyroYaw(), getModulePositions(), pose);
   }
 
   /* Convenience SysId commands matching the old SwerveSub button API */
@@ -357,12 +343,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             });
         }
 
-        this.estimator.updateSwerve(getGyroYaw(), getModulePositions());
-
-        swerveOdometry.update(getGyroYaw(), getModulePositions());
         field.setRobotPose(getPose());
-        Logger.recordOutput("Estimator/Odometry", getOdometryPose());
-
+        Logger.recordOutput("Estimator/Pose", getPose());
+        Logger.recordOutput("Drivetrain/DistanceFromHub", getDistanceFromHub());
+        
         SmartDashboard.putNumber("Pigeon2 Yaw", getGyroYaw().getDegrees());
     }
 

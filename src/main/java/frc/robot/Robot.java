@@ -64,7 +64,7 @@ public class Robot extends LoggedRobot {
         m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run();
 
-        Pose2d robotPose = m_robotContainer.poseEstimator.getEstimatedPosition();
+        Pose2d robotPose = m_robotContainer.drivetrain.getPose();
         boolean isInRedZone = m_robotContainer.fieldGrid.onForbiddenArea(robotPose);
         Logger.recordOutput("Grid/IsRedZone", isInRedZone);
         GameDataUtil.publishGameState();
@@ -75,7 +75,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
-        LimelightHelpers.SetThrottle(CameraConstants.limelight4name, 200);
+        LimelightHelpers.SetThrottle(CameraConstants.limelight4name, 50);
         SignalLogger.stop();
     }
 
