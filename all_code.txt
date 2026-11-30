@@ -2885,12 +2885,12 @@ public final class BuildConstants {
   public static final String MAVEN_GROUP = "";
   public static final String MAVEN_NAME = "hoodwithcontroller";
   public static final String VERSION = "unspecified";
-  public static final int GIT_REVISION = 5;
-  public static final String GIT_SHA = "3af2dd1432ff1f8356ebe8fa56aede35d05b0340";
-  public static final String GIT_DATE = "2026-11-29 01:26:47 IST";
-  public static final String GIT_BRANCH = "Vision";
-  public static final String BUILD_DATE = "2026-11-29 14:44:23 IST";
-  public static final long BUILD_UNIX_TIME = 1795956263121L;
+  public static final int GIT_REVISION = 6;
+  public static final String GIT_SHA = "940e34443f00825963fb188bad67cadbab94c36f";
+  public static final String GIT_DATE = "2026-11-29 18:01:28 IST";
+  public static final String GIT_BRANCH = "Vision-2";
+  public static final String BUILD_DATE = "2026-11-29 21:46:40 IST";
+  public static final long BUILD_UNIX_TIME = 1795981600907L;
   public static final int DIRTY = 1;
 
   private BuildConstants(){}
@@ -2907,7 +2907,6 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 public final class Constants {
     public static final String CanivoreName = "CanivoreMB";
 
-    public static final int kDriverControllerPort = 0;
     public static final int kOperatorControllerPort = 1;
 
     public static final class SwerveConstants {
@@ -3104,6 +3103,7 @@ import frc.lib.util.AdaptiveDriverController;
 import frc.lib.util.MapFiltering.FieldGridLoader;
 import frc.lib.util.MapFiltering.GridMap;
 import frc.robot.commands.Automations.IntakeAutomation;
+import frc.robot.commands.Automations.OpenAndCloseIntakeAutomations;
 import frc.robot.commands.Automations.OutakeAutomation;
 import frc.robot.commands.Automations.ShooterAutomation;
 import frc.robot.commands.Conveyance.BallsToIntakeCMD;
@@ -3173,6 +3173,7 @@ public class RobotContainer {
     private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, poseEstimator);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
+    private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
 
 
     // ------------------ Swarve ------------------ //
@@ -3244,7 +3245,10 @@ public class RobotContainer {
 
         operator.R2().whileTrue(shooterAutomation);
 
-        operator.square().onTrue(closeIntake);
+        operator.square().onFalse(closeIntake);   
+        operator.circle().whileTrue(openIntake);     
+
+        operator.povUp().onTrue(openAndCloseIntakeAutomations);
     }
 
 
@@ -3395,6 +3399,26 @@ public class IntakeAutomation extends ParallelCommandGroup {
     addCommands(
         new OpenIntakeCMD(intake),
         new IntakeBallRollerCMD(intakeRoller)
+    );
+  }
+}
+
+
+// ===== C:\Code Project\WPILib\hoodwithcontroller\src\main\java\frc\robot\commands\Automations\OpenAndCloseIntakeAutomations.java =====
+
+package frc.robot.commands.Automations;
+
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
+import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
+import frc.robot.subsystems.IntakeExtender.IntakeSUB;
+
+public class OpenAndCloseIntakeAutomations extends SequentialCommandGroup {
+  public OpenAndCloseIntakeAutomations(IntakeSUB intake) {
+    addCommands(
+      new CloseIntakeCMD(intake).withTimeout(0.1),
+      new OpenIntakeCMD(intake).withTimeout(0.1),
+      new CloseIntakeCMD(intake)
     );
   }
 }
@@ -3569,6 +3593,8 @@ import frc.robot.subsystems.Hood.HoodSUB;
 public class HoodCMD extends Command {
   private final HoodSUB hoodSub;
   private final PoseEstimator poseEstimator;
+
+  private double distance;
   
   /** Creates a new HoodCMD. */
   public HoodCMD(HoodSUB hood, PoseEstimator poseEstimator) {
@@ -3584,14 +3610,14 @@ public class HoodCMD extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    double distance = poseEstimator.getDistanceFromHub();
+    distance = poseEstimator.getDistanceFromHub();
     hoodSub.setTargetByDistance(distance);
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    hoodSub.setTargetArc(HoodConstants.MIN_ARC);
+    hoodSub.stop();
   }
 
   // Returns true when the command should end.
@@ -3689,7 +3715,7 @@ import frc.robot.subsystems.IntakeRoller.IntakeRollerConstants;
 import frc.robot.subsystems.IntakeRoller.IntakeRollerSUB;
 
 public class IntakeBallRollerCMD extends Command {
-  private IntakeRollerSUB intakeRoller = new IntakeRollerSUB();
+  private IntakeRollerSUB intakeRoller;
 
   public IntakeBallRollerCMD(IntakeRollerSUB intakeRoller) {
     this.intakeRoller = intakeRoller;
@@ -3727,7 +3753,7 @@ import frc.robot.subsystems.IntakeRoller.IntakeRollerConstants;
 import frc.robot.subsystems.IntakeRoller.IntakeRollerSUB;
 
 public class OutakeBallRollerCMD extends Command {
-  private IntakeRollerSUB intakeRoller = new IntakeRollerSUB();
+  private IntakeRollerSUB intakeRoller;
 
   public OutakeBallRollerCMD(IntakeRollerSUB intakeRoller) {
     this.intakeRoller = intakeRoller;
@@ -4694,8 +4720,8 @@ public class HoodConstants {
         DISTANCE_TO_ARC_MAP.put(3.0, 50.0);
         DISTANCE_TO_ARC_MAP.put(3.5, 55.0);
         DISTANCE_TO_ARC_MAP.put(4.0, 60.0);
-        DISTANCE_TO_ARC_MAP.put(4.5, 65.0);
-        DISTANCE_TO_ARC_MAP.put(5.0, 70.0);
+        DISTANCE_TO_ARC_MAP.put(4.5, 70.0);
+        DISTANCE_TO_ARC_MAP.put(5.0, 75.0);
     }
 }
 
@@ -4759,7 +4785,7 @@ public class HoodSUB extends SubsystemBase {
 
   public void setTargetArc(double arcDegrees) {
     targetArc = MathUtil.clamp(arcDegrees, HoodConstants.MIN_ARC, HoodConstants.MAX_ARC);
-    hoodMotor.setControl(positionControl.withPosition(arcToRotations(this.targetArc)));
+    hoodMotor.setControl(positionControl.withPosition(arcToRotations(targetArc)));
   }
 
   public void setTargetByDistance(double distanceMeters) {
@@ -5012,15 +5038,14 @@ public final class ShooterConstants {
 
     static {
         // distance -> rpm
-        DISTANCE_TO_RPM_MAP.put(1.0, 0.0);
-        DISTANCE_TO_RPM_MAP.put(1.5, 0.0);
-        DISTANCE_TO_RPM_MAP.put(2.0, 0.0);
-        DISTANCE_TO_RPM_MAP.put(2.5, 0.0);
-        DISTANCE_TO_RPM_MAP.put(3.0, 0.0);
-        DISTANCE_TO_RPM_MAP.put(3.5, 0.0);
-        DISTANCE_TO_RPM_MAP.put(4.0, 0.0);
-        DISTANCE_TO_RPM_MAP.put(4.5, 0.0);
-        DISTANCE_TO_RPM_MAP.put(5.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(1.5, 2250.0);
+        DISTANCE_TO_RPM_MAP.put(2.0, 2300.0);
+        DISTANCE_TO_RPM_MAP.put(2.5, 2300.0);
+        DISTANCE_TO_RPM_MAP.put(3.0, 2540.0);
+        DISTANCE_TO_RPM_MAP.put(3.5, 2650.0);
+        DISTANCE_TO_RPM_MAP.put(4.0, 2800.0);
+        DISTANCE_TO_RPM_MAP.put(4.5, 3050.0);
+        DISTANCE_TO_RPM_MAP.put(5.0, 3275.0);
     }
 
 
@@ -5028,12 +5053,12 @@ public final class ShooterConstants {
     public final static int RIGHT_SLAVE_MOTOR_PORT = 16;
     public final static int LEFT_SLAVE_MOTOR_PORT = 3;
     public final static TunableNumber targetRpm = new TunableNumber("targetRpm", 0.0);
-    public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.1);
-    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.0);
+    public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.105);
+    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.02);
     public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.02);
-    public final static TunableNumber kShooterS = new TunableNumber("Shooter/Real/kS", 0.25997);
-    public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.12497);
-    public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.0073799);
+    public final static TunableNumber kShooterS = new TunableNumber("Shooter/Real/kS", 0.14);
+    public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
+    public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);
 
     public static final double kRpmTolerance = 200;
 }
@@ -5068,12 +5093,12 @@ public class ShooterSUB extends SubsystemBase {
   private final VelocityVoltage velocityControl = new VelocityVoltage(0);
   private final VoltageOut voltageControl = new VoltageOut(0);
   private final SysIdRoutine m_sysIdRoutine;
+  private double targetRpm = 0.0;
   
   private final TalonFX rightMasterMotor;
   private final TalonFX rightSlaveMotor;
   private final TalonFX leftMotorSlave;
-  private double targetRpm = 0.0;
-
+  
   public ShooterSUB() {
     rightMasterMotor = new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
     rightSlaveMotor = new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
@@ -5118,10 +5143,11 @@ public class ShooterSUB extends SubsystemBase {
     talonFXConfig.Slot0.kA = ShooterConstants.kShooterA.get();
     talonFXConfig.Slot0.kV = ShooterConstants.kShooterV.get();
 
+    StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
+    StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
+    StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
     for (int i = 0; i < 5; i++) {
-      StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
-      StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
-      StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
+      
       if (statusMaster.isOK() && statusRightSlave.isOK() && statusLeftSlave.isOK()) {
         return;
       }
@@ -5195,7 +5221,7 @@ public class ShooterConveyanceConstants {
     public static final int SHOOTER_CONVEYANCE_MASTER_MOTOR_PORT = 15;
     public static final int SHOOTER_CONVEYANCE_SLAVE_MOTOR_PORT = 1;
 
-    public static final double shooterConveyanceMotorsSpeed = 3.0;
+    public static final double shooterConveyanceMotorsSpeed = -3.0;
 
 }
 

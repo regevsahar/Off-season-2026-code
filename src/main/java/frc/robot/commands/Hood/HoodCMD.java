@@ -37,7 +37,7 @@ public class HoodCMD extends Command {
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    hoodSub.setTargetArc(HoodConstants.MIN_ARC);
+    hoodSub.stop();
   }
 
   // Returns true when the command should end.

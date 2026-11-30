@@ -20,6 +20,7 @@ import frc.lib.util.AdaptiveDriverController;
 import frc.lib.util.MapFiltering.FieldGridLoader;
 import frc.lib.util.MapFiltering.GridMap;
 import frc.robot.commands.Automations.IntakeAutomation;
+import frc.robot.commands.Automations.OpenAndCloseIntakeAutomations;
 import frc.robot.commands.Automations.OutakeAutomation;
 import frc.robot.commands.Automations.ShooterAutomation;
 import frc.robot.commands.Conveyance.BallsToIntakeCMD;
@@ -89,6 +90,7 @@ public class RobotContainer {
     private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, poseEstimator);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
+    private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
 
 
     // ------------------ Swarve ------------------ //
@@ -160,7 +162,10 @@ public class RobotContainer {
 
         operator.R2().whileTrue(shooterAutomation);
 
-        operator.square().onFalse(closeIntake);        
+        operator.square().onFalse(closeIntake);   
+        operator.circle().whileTrue(openIntake);     
+
+        operator.povUp().onTrue(openAndCloseIntakeAutomations);
     }
 
 

@@ -28,8 +28,8 @@ public final class ShooterConstants {
     public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.02);
     public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.02);
     public final static TunableNumber kShooterS = new TunableNumber("Shooter/Real/kS", 0.14);
-    public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.125);
-    public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.003);
+    public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
+    public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);
 
     public static final double kRpmTolerance = 200;
 }
