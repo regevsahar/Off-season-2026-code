@@ -63,7 +63,7 @@ public class VisionSub extends SubsystemBase {
       return;
     }
 
-    double xyStdDev = Math.max(0.1, 0.7 * (mt2.avgTagDist * mt2.avgTagDist) / mt2.tagCount);
+    double xyStdDev = Math.max(0.1, 0.08 * (mt2.avgTagDist * mt2.avgTagDist) / mt2.tagCount);
 
     Logger.recordOutput("Vision/EstimatedPose", mt2.pose);
     Logger.recordOutput("Vision/AvgTagDist", mt2.avgTagDist);

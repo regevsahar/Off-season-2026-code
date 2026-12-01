@@ -32,7 +32,8 @@ public class IntakeSUB extends SubsystemBase {
   private void configureTalonFX() {
     TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
 
-    intakeMotor.setNeutralMode(NeutralModeValue.Brake);
+    talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    talonFXConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
     talonFXConfig.Slot0.kP = IntakeConstants.kIntakeP.get();
     talonFXConfig.Slot0.kI = IntakeConstants.kIntakeI.get();
@@ -40,13 +41,12 @@ public class IntakeSUB extends SubsystemBase {
     talonFXConfig.Slot0.kS = IntakeConstants.kIntakeS.get();
     talonFXConfig.Slot0.kV = IntakeConstants.kIntakeV.get();
     talonFXConfig.Slot0.kA = IntakeConstants.kIntakeA.get();
-     
 
-    talonFXConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-
-    StatusCode status = intakeMotor.getConfigurator().apply(talonFXConfig);
-    if (status.isOK()) {
-      return;
+    for (int i = 0; i < 5; i++) {
+      StatusCode status = intakeMotor.getConfigurator().apply(talonFXConfig);
+      if (status.isOK()) {
+        return;
+      }
     }
   }
 

@@ -88,7 +88,8 @@ public class RobotContainer {
 
     // ------------------ Automations ------------------ //
 
-    private final ShooterAutomation shooterAutomation = new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, drivetrain);
+    private final ShooterAutomation shooterAutomation =
+        new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
     private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);

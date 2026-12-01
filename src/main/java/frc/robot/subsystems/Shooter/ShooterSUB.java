@@ -75,11 +75,11 @@ public class ShooterSUB extends SubsystemBase {
     talonFXConfig.Slot0.kA = ShooterConstants.kShooterA.get();
     talonFXConfig.Slot0.kV = ShooterConstants.kShooterV.get();
 
+    for (int i = 0; i < 5; i++) {
     StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
     StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
     StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
-    for (int i = 0; i < 5; i++) {
-      
+
       if (statusMaster.isOK() && statusRightSlave.isOK() && statusLeftSlave.isOK()) {
         return;
       }
@@ -113,7 +113,7 @@ public class ShooterSUB extends SubsystemBase {
   }
 
   public boolean isAtTarget() {
-    return Math.abs(targetRpm - getCurrentRpm()) < ShooterConstants.kRpmTolerance;
+    return targetRpm > 0 && Math.abs(targetRpm - getCurrentRpm()) < ShooterConstants.kRpmTolerance;
   }
 
   public void resetRpm() {
