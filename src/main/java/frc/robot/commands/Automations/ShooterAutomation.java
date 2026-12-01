@@ -41,7 +41,7 @@ public class ShooterAutomation extends ParallelCommandGroup {
                   if (isReady) {
                     conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
                     shooterConveyance.setVoltage(
-                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeed);
+                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
                   } else {
                     conveyance.stop();
                     shooterConveyance.stop();

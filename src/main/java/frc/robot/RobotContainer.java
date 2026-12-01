@@ -96,6 +96,7 @@ public class RobotContainer {
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
     private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
 
+    
     public RobotContainer() {
         fieldGrid = FieldGridLoader.load("FieldGrid.json");
         configureBindings();
@@ -141,11 +142,17 @@ public class RobotContainer {
         operator.L1().whileTrue(outakeAutomation);
 
         operator.R2().whileTrue(shooterAutomation);
+        operator.R2().and(driver.rightTriggerButton().negate())
+            .whileTrue(drivetrain.applyRequest(() -> brake));
 
         operator.square().onFalse(closeIntake);
         operator.circle().whileTrue(openIntake);
 
         operator.povUp().onTrue(openAndCloseIntakeAutomations);
+
+
+
+        operator.triangle().whileTrue(shoot);
     }
 
     public Command getAutonomousCommand() {

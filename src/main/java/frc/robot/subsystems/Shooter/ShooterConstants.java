@@ -9,14 +9,14 @@ public final class ShooterConstants {
 
     static {
         // distance -> rpm
-        DISTANCE_TO_RPM_MAP.put(1.5, 2250.0);
-        DISTANCE_TO_RPM_MAP.put(2.0, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(2.5, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(3.0, 2540.0);
-        DISTANCE_TO_RPM_MAP.put(3.5, 2650.0);
-        DISTANCE_TO_RPM_MAP.put(4.0, 2800.0);
-        DISTANCE_TO_RPM_MAP.put(4.5, 3050.0);
-        DISTANCE_TO_RPM_MAP.put(5.0, 3275.0);
+        DISTANCE_TO_RPM_MAP.put(1.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(2.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(2.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(3.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(3.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(4.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(4.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(5.0, 0.0);
     }
 
 

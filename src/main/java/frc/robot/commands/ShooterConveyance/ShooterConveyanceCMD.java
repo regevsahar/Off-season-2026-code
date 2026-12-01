@@ -17,7 +17,7 @@ public class ShooterConveyanceCMD extends Command {
 
   @Override
   public void execute() {
-    shooterConveyance.setVoltage(ShooterConveyanceConstants.shooterConveyanceMotorsSpeed);
+    shooterConveyance.setVoltage(ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
   }
 
   @Override

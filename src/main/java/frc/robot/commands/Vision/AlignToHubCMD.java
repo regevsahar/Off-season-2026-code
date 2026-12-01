@@ -16,6 +16,7 @@ public class AlignToHubCMD extends Command {
   private final SwerveRequest.FieldCentric alignRequest =
       new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
   private final SwerveRequest.Idle idleRequest = new SwerveRequest.Idle();
+  private final SwerveRequest.SwerveDriveBrake brakeRequest = new SwerveRequest.SwerveDriveBrake();
 
   public AlignToHubCMD(CommandSwerveDrivetrain drivetrain, AlignToPoseSub alignToPoseSub) {
     this.drivetrain = drivetrain;
@@ -35,11 +36,15 @@ public class AlignToHubCMD extends Command {
 
     double omegaRadPerSec = alignToPoseSub.calculateRotationOutput(currentPose, hubPos);
 
-    drivetrain.setControl(
-        alignRequest
-            .withVelocityX(0.0)
-            .withVelocityY(0.0)
-            .withRotationalRate(omegaRadPerSec));
+    if (omegaRadPerSec == 0.0) {
+     drivetrain.setControl(brakeRequest);
+    } else {
+  drivetrain.setControl(
+      alignRequest
+          .withVelocityX(0.0)
+          .withVelocityY(0.0)
+          .withRotationalRate(omegaRadPerSec));
+}
   }
 
   @Override

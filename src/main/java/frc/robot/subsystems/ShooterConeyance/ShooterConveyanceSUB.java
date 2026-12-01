@@ -10,6 +10,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.lib.util.TunableNumber;
 import frc.robot.Constants;
 
 public class ShooterConveyanceSUB extends SubsystemBase {
@@ -43,8 +44,8 @@ public class ShooterConveyanceSUB extends SubsystemBase {
     }
   }
 
-  public void setVoltage(double voltage) {
-    shooterConveyanceMasterMotor.setControl(voltageOutControl.withOutput(voltage));
+  public void setVoltage(double shooterconveyancemotorsspeedvolts) {
+    shooterConveyanceMasterMotor.setControl(voltageOutControl.withOutput(shooterconveyancemotorsspeedvolts));
   }
 
   public void stop() {

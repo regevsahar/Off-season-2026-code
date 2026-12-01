@@ -2888,12 +2888,12 @@ public final class BuildConstants {
   public static final String MAVEN_GROUP = "";
   public static final String MAVEN_NAME = "hoodwithcontroller";
   public static final String VERSION = "unspecified";
-  public static final int GIT_REVISION = 9;
-  public static final String GIT_SHA = "ffc1ee70dac81e3b8145578cdf6b901b34294a29";
-  public static final String GIT_DATE = "2026-11-30 22:01:17 IST";
+  public static final int GIT_REVISION = 11;
+  public static final String GIT_SHA = "64f23757732932efbf3b766e600230f385c30803";
+  public static final String GIT_DATE = "2026-12-01 16:46:09 IST";
   public static final String GIT_BRANCH = "comp-prep";
-  public static final String BUILD_DATE = "2026-12-01 14:52:41 IST";
-  public static final long BUILD_UNIX_TIME = 1796129561189L;
+  public static final String BUILD_DATE = "2026-12-01 19:25:46 IST";
+  public static final long BUILD_UNIX_TIME = 1796145946326L;
   public static final int DIRTY = 1;
 
   private BuildConstants(){}
@@ -3227,11 +3227,17 @@ public class RobotContainer {
         operator.L1().whileTrue(outakeAutomation);
 
         operator.R2().whileTrue(shooterAutomation);
+        operator.R2().and(driver.rightTriggerButton().negate())
+            .whileTrue(drivetrain.applyRequest(() -> brake));
 
         operator.square().onFalse(closeIntake);
         operator.circle().whileTrue(openIntake);
 
         operator.povUp().onTrue(openAndCloseIntakeAutomations);
+
+
+
+        operator.triangle().whileTrue(shoot);
     }
 
     public Command getAutonomousCommand() {
@@ -3473,7 +3479,7 @@ public class ShooterAutomation extends ParallelCommandGroup {
                   if (isReady) {
                     conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
                     shooterConveyance.setVoltage(
-                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeed);
+                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
                   } else {
                     conveyance.stop();
                     shooterConveyance.stop();
@@ -3908,7 +3914,7 @@ public class ShooterConveyanceCMD extends Command {
 
   @Override
   public void execute() {
-    shooterConveyance.setVoltage(ShooterConveyanceConstants.shooterConveyanceMotorsSpeed);
+    shooterConveyance.setVoltage(ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
   }
 
   @Override
@@ -3943,6 +3949,7 @@ public class AlignToHubCMD extends Command {
   private final SwerveRequest.FieldCentric alignRequest =
       new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
   private final SwerveRequest.Idle idleRequest = new SwerveRequest.Idle();
+  private final SwerveRequest.SwerveDriveBrake brakeRequest = new SwerveRequest.SwerveDriveBrake();
 
   public AlignToHubCMD(CommandSwerveDrivetrain drivetrain, AlignToPoseSub alignToPoseSub) {
     this.drivetrain = drivetrain;
@@ -3962,11 +3969,15 @@ public class AlignToHubCMD extends Command {
 
     double omegaRadPerSec = alignToPoseSub.calculateRotationOutput(currentPose, hubPos);
 
-    drivetrain.setControl(
-        alignRequest
-            .withVelocityX(0.0)
-            .withVelocityY(0.0)
-            .withRotationalRate(omegaRadPerSec));
+    if (omegaRadPerSec == 0.0) {
+     drivetrain.setControl(brakeRequest);
+    } else {
+  drivetrain.setControl(
+      alignRequest
+          .withVelocityX(0.0)
+          .withVelocityY(0.0)
+          .withRotationalRate(omegaRadPerSec));
+}
   }
 
   @Override
@@ -4739,12 +4750,14 @@ public abstract class MBSubsystem extends SubsystemBase {
 
 package frc.robot.subsystems.Coneveyance;
 
+import frc.lib.util.TunableNumber;
+
 public final class ConveyanceConstants {
     public final static int CONVEYANCE_MOTOR_ID = 12;
     
     //×œ× ×¢×•×‘×¨ ××ª ×”8.4
-    public static final double CONVEYANCE_SPEED_VOLTS = 6;
-}
+    public static final double CONVEYANCE_SPEED_VOLTS = 5;
+    }
 
 
 // ===== C:\Code Project\WPILib\hoodwithcontroller\src\main\java\frc\robot\subsystems\Coneveyance\ConveyanceSUB.java =====
@@ -5144,14 +5157,14 @@ public final class ShooterConstants {
 
     static {
         // distance -> rpm
-        DISTANCE_TO_RPM_MAP.put(1.5, 2250.0);
-        DISTANCE_TO_RPM_MAP.put(2.0, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(2.5, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(3.0, 2540.0);
-        DISTANCE_TO_RPM_MAP.put(3.5, 2650.0);
-        DISTANCE_TO_RPM_MAP.put(4.0, 2800.0);
-        DISTANCE_TO_RPM_MAP.put(4.5, 3050.0);
-        DISTANCE_TO_RPM_MAP.put(5.0, 3275.0);
+        DISTANCE_TO_RPM_MAP.put(1.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(2.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(2.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(3.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(3.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(4.0, 0.0);
+        DISTANCE_TO_RPM_MAP.put(4.5, 0.0);
+        DISTANCE_TO_RPM_MAP.put(5.0, 0.0);
     }
 
 
@@ -5322,13 +5335,13 @@ public class ShooterSUB extends SubsystemBase {
 
 package frc.robot.subsystems.ShooterConeyance;
 
+import frc.lib.util.TunableNumber;
 
 public class ShooterConveyanceConstants {
     public static final int SHOOTER_CONVEYANCE_MASTER_MOTOR_PORT = 15;
     public static final int SHOOTER_CONVEYANCE_SLAVE_MOTOR_PORT = 1;
 
-    public static final double shooterConveyanceMotorsSpeed = -3.0;
-
+    public static final double shooterConveyanceMotorsSpeedVolts = -5;
 }
 
 
@@ -5346,6 +5359,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.lib.util.TunableNumber;
 import frc.robot.Constants;
 
 public class ShooterConveyanceSUB extends SubsystemBase {
@@ -5379,8 +5393,8 @@ public class ShooterConveyanceSUB extends SubsystemBase {
     }
   }
 
-  public void setVoltage(double voltage) {
-    shooterConveyanceMasterMotor.setControl(voltageOutControl.withOutput(voltage));
+  public void setVoltage(double shooterconveyancemotorsspeedvolts) {
+    shooterConveyanceMasterMotor.setControl(voltageOutControl.withOutput(shooterconveyancemotorsspeedvolts));
   }
 
   public void stop() {
@@ -5502,7 +5516,7 @@ public final class VisionConstants {
     public static final double kI = 0.01;
     public static final double kD = 0.005;
     public static final double kToleranceRad = Math.toRadians(5);
-    public static int kMaxOmegaRadPerSec = 2;
+    public static double kMaxOmegaRadPerSec = 5;
   }
 }
 
