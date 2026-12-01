@@ -27,6 +27,7 @@ import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
+import frc.robot.commands.Vision.AlignToHubCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
@@ -83,6 +84,7 @@ public class RobotContainer {
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
     private final BallsToIntakeCMD ballsToIntake = new BallsToIntakeCMD(conveyance);
+    private final AlignToHubCMD alignToHub = new AlignToHubCMD(drivetrain, AlignToPoseSub);
 
     public final GridMap fieldGrid;
 
@@ -130,6 +132,8 @@ public class RobotContainer {
 
         driver.leftBumperButton().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
+
+        driver.rightTriggerButton().whileTrue(alignToHub);
     }
 
     private void configureOperator() {

@@ -89,8 +89,11 @@ public class AdaptiveDriverController {
         );
     }
    
-   
-
+    public Trigger rightTriggerButton() {
+        return new Trigger(() ->
+            isPLayStationController() ? ps5.R2().getAsBoolean() : xbox.rightTrigger(0.2).getAsBoolean()
+        );
+    }
 }
 
 
@@ -3110,6 +3113,7 @@ import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
+import frc.robot.commands.Vision.AlignToHubCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
@@ -3166,6 +3170,7 @@ public class RobotContainer {
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
     private final BallsToIntakeCMD ballsToIntake = new BallsToIntakeCMD(conveyance);
+    private final AlignToHubCMD alignToHub = new AlignToHubCMD(drivetrain, AlignToPoseSub);
 
     public final GridMap fieldGrid;
 
@@ -3213,6 +3218,8 @@ public class RobotContainer {
 
         driver.leftBumperButton().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
+
+        driver.rightTriggerButton().whileTrue(alignToHub);
     }
 
     private void configureOperator() {
@@ -3915,6 +3922,64 @@ public class ShooterConveyanceCMD extends Command {
   }
 }
 
+
+// ===== C:\Code Project\WPILib\hoodwithcontroller\src\main\java\frc\robot\commands\Vision\AlignToHubCMD.java =====
+
+package frc.robot.commands.Vision;
+
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.ctre.phoenix6.swerve.SwerveRequest;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.wpilibj2.command.Command;
+import frc.lib.util.FieldUtils.FieldPoses;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Vision.AlignToPoseSub;
+
+public class AlignToHubCMD extends Command {
+  private final CommandSwerveDrivetrain drivetrain;
+  private final AlignToPoseSub alignToPoseSub;
+
+  private final SwerveRequest.FieldCentric alignRequest =
+      new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+  private final SwerveRequest.Idle idleRequest = new SwerveRequest.Idle();
+
+  public AlignToHubCMD(CommandSwerveDrivetrain drivetrain, AlignToPoseSub alignToPoseSub) {
+    this.drivetrain = drivetrain;
+    this.alignToPoseSub = alignToPoseSub;
+    addRequirements(drivetrain, alignToPoseSub);
+  }
+
+  @Override
+  public void initialize() {
+    alignToPoseSub.resetToCurrent(drivetrain.getPose());
+  }
+
+  @Override
+  public void execute() {
+    Pose2d currentPose = drivetrain.getPose();
+    Translation2d hubPos = FieldPoses.getHubPosByAliiance();
+
+    double omegaRadPerSec = alignToPoseSub.calculateRotationOutput(currentPose, hubPos);
+
+    drivetrain.setControl(
+        alignRequest
+            .withVelocityX(0.0)
+            .withVelocityY(0.0)
+            .withRotationalRate(omegaRadPerSec));
+  }
+
+  @Override
+  public void end(boolean interrupted) {
+    drivetrain.setControl(idleRequest);
+    alignToPoseSub.resetToCurrent(drivetrain.getPose());
+  }
+
+  @Override
+  public boolean isFinished() {
+    return false;
+  }
+}
 
 // ===== C:\Code Project\WPILib\hoodwithcontroller\src\main\java\frc\robot\generated\TunerConstants.java =====
 
@@ -5095,8 +5160,8 @@ public final class ShooterConstants {
     public final static int LEFT_SLAVE_MOTOR_PORT = 3;
     public final static TunableNumber targetRpm = new TunableNumber("targetRpm", 0.0);
     public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.105);
-    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.02);
-    public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.02);
+    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.0);
+    public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.0);
     public final static TunableNumber kShooterS = new TunableNumber("Shooter/Real/kS", 0.14);
     public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
     public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);

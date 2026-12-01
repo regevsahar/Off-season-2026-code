@@ -86,6 +86,9 @@ public class AdaptiveDriverController {
         );
     }
    
-   
-
+    public Trigger rightTriggerButton() {
+        return new Trigger(() ->
+            isPLayStationController() ? ps5.R2().getAsBoolean() : xbox.rightTrigger(0.2).getAsBoolean()
+        );
+    }
 }

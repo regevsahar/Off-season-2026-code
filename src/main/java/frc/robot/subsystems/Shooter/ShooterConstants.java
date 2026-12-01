@@ -25,8 +25,8 @@ public final class ShooterConstants {
     public final static int LEFT_SLAVE_MOTOR_PORT = 3;
     public final static TunableNumber targetRpm = new TunableNumber("targetRpm", 0.0);
     public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.105);
-    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.02);
-    public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.02);
+    public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.0);
+    public final static TunableNumber kShooterD = new TunableNumber("Shooter/Real/kD", 0.0);
     public final static TunableNumber kShooterS = new TunableNumber("Shooter/Real/kS", 0.14);
     public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
     public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);
