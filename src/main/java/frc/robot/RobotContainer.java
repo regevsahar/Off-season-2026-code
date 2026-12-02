@@ -39,6 +39,12 @@ import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
 import frc.robot.subsystems.Vision.AlignToPoseSub;
 import frc.robot.subsystems.Vision.VisionConstants.CameraConstants;
 import frc.robot.subsystems.Vision.VisionSub;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 
 public class RobotContainer {
 
@@ -88,6 +94,8 @@ public class RobotContainer {
 
     public final GridMap fieldGrid;
 
+    private final SendableChooser<Command> autoChooser;
+
     // ------------------ Automations ------------------ //
 
     private final ShooterAutomation shooterAutomation =
@@ -99,7 +107,21 @@ public class RobotContainer {
     
     public RobotContainer() {
         fieldGrid = FieldGridLoader.load("FieldGrid.json");
+        registerNamedCommands();
+        autoChooser = AutoBuilder.buildAutoChooser();
+        SmartDashboard.putData("Auto Mode", autoChooser);
         configureBindings();
+    }
+
+    private void registerNamedCommands() {
+        NamedCommands.registerCommand("Collect", new IntakeAutomation(intake, intakeRoller));
+        NamedCommands.registerCommand(
+            "Shoot",
+            new ParallelCommandGroup(
+                new ShooterAutomation(
+                    shooter, hooder, conveyance, shooterConveyance, intake, drivetrain),
+                new AlignToHubCMD(drivetrain, AlignToPoseSub)));
+        NamedCommands.registerCommand("Return", Commands.idle());
     }
 
     private void configureBindings() {
@@ -156,6 +178,6 @@ public class RobotContainer {
     }
 
     public Command getAutonomousCommand() {
-        return null;
+        return autoChooser.getSelected();
     }
 }
