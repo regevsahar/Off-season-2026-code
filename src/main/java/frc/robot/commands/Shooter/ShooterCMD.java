@@ -2,12 +2,12 @@ package frc.robot.commands.Shooter;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.subsystems.Shooter.ShooterConstants;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 
 public class ShooterCMD extends Command {
   private final ShooterSUB shooterSub;
   private final CommandSwerveDrivetrain drivetrain;
+  double distance;
 
   public ShooterCMD(ShooterSUB shooter, CommandSwerveDrivetrain drivetrain) {
     this.shooterSub = shooter;
@@ -20,13 +20,8 @@ public class ShooterCMD extends Command {
 
   @Override
   public void execute() {
-    double manualRpm = ShooterConstants.targetRpm.get();
-    if (manualRpm > 0) {
-      shooterSub.setTargetRpm(manualRpm);
-    } else {
-      double distance = drivetrain.getDistanceFromHub();
+      distance = drivetrain.getDistanceFromHub();
       shooterSub.setTargetByDistance(distance);
-    }
   }
 
   @Override

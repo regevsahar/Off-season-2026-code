@@ -145,6 +145,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+
         configureAutoBuilder();
         
         PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
@@ -374,12 +375,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-
+        
         field.setRobotPose(getPose());
         Logger.recordOutput("Estimator/Pose", getPose());
         Logger.recordOutput("Drivetrain/DistanceFromHub", getDistanceFromHub());
         
         SmartDashboard.putNumber("Pigeon2 Yaw", getGyroYaw().getDegrees());
+        SmartDashboard.putNumber("Drivetrain/DistanceFromHub", getDistanceFromHub());
     }
 
     private void startSimThread() {

@@ -7,6 +7,7 @@ public class HoodConstants {
     public final static int HOOD_MOTOR_PORT = 2;
     public static final double MIN_ARC = 30;
     public static final double MAX_ARC = 82;
+    public static final TunableNumber targetArc = new TunableNumber("Hood/TargetArc", 30.0);
     public static final TunableNumber kHoodP = new TunableNumber("Hood/Real/kP", 19.5);
     public static final TunableNumber kHoodI = new TunableNumber("Hood/Real/kI", 0.1);
     public static final TunableNumber kHoodD = new TunableNumber("Hood/Real/kD", 0.33);
@@ -15,7 +16,7 @@ public class HoodConstants {
     public static final TunableNumber kHoodA = new TunableNumber("Hood/Real/kA", 0.0);
     public static final double kHoodStallThreshold = 40.0;
 
-    public static final double kArcTolerance = 3;
+    public static final double kArcTolerance = 1.5;
 
     public static final InterpolatingDoubleTreeMap DISTANCE_TO_ARC_MAP =
       new InterpolatingDoubleTreeMap();
@@ -26,9 +27,9 @@ public class HoodConstants {
         DISTANCE_TO_ARC_MAP.put(1.5, 35.0);
         DISTANCE_TO_ARC_MAP.put(2.0, 40.0);
         DISTANCE_TO_ARC_MAP.put(2.5, 45.0);
-        DISTANCE_TO_ARC_MAP.put(3.0, 50.0);
+        DISTANCE_TO_ARC_MAP.put(3.0, 55.0);
         DISTANCE_TO_ARC_MAP.put(3.5, 55.0);
-        DISTANCE_TO_ARC_MAP.put(4.0, 60.0);
+        DISTANCE_TO_ARC_MAP.put(4.0, 70.0);
         DISTANCE_TO_ARC_MAP.put(4.5, 70.0);
         DISTANCE_TO_ARC_MAP.put(5.0, 75.0);
     }

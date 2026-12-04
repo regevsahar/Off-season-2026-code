@@ -1,7 +1,5 @@
 package frc.robot.subsystems.Coneveyance;
 
-import frc.lib.util.TunableNumber;
-
 public final class ConveyanceConstants {
     public final static int CONVEYANCE_MOTOR_ID = 12;
     

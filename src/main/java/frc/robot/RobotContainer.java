@@ -18,6 +18,7 @@ import frc.lib.util.AdaptiveDriverController;
 import frc.lib.util.MapFiltering.FieldGridLoader;
 import frc.lib.util.MapFiltering.GridMap;
 import frc.robot.commands.Automations.IntakeAutomation;
+import frc.robot.commands.Automations.InterpolationTestAutomation;
 import frc.robot.commands.Automations.OpenAndCloseIntakeAutomations;
 import frc.robot.commands.Automations.OutakeAutomation;
 import frc.robot.commands.Automations.ShooterAutomation;
@@ -103,6 +104,8 @@ public class RobotContainer {
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
     private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
+    private final InterpolationTestAutomation interpolationTestAutomation =
+    new InterpolationTestAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
 
     
     public RobotContainer() {
@@ -169,12 +172,7 @@ public class RobotContainer {
 
         operator.square().onFalse(closeIntake);
         operator.circle().whileTrue(openIntake);
-
-        operator.povUp().onTrue(openAndCloseIntakeAutomations);
-
-
-
-        operator.triangle().whileTrue(shoot);
+        operator.R1().whileTrue(interpolationTestAutomation);
     }
 
     public Command getAutonomousCommand() {

@@ -38,7 +38,7 @@ public class AgitateIntakeCMD extends Command {
   @Override
   public void end(boolean interrupted) {
     timer.stop();
-    intake.stop();
+    intake.setTargetPosition(IntakeConstants.closeTargetPosition);
   }
 
   @Override

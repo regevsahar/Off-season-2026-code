@@ -14,7 +14,7 @@ public final class ShooterConstants {
         DISTANCE_TO_RPM_MAP.put(2.5, 2300.0);
         DISTANCE_TO_RPM_MAP.put(3.0, 2540.0);
         DISTANCE_TO_RPM_MAP.put(3.5, 2650.0);
-        DISTANCE_TO_RPM_MAP.put(4.0, 2800.0);
+        DISTANCE_TO_RPM_MAP.put(4.0, 2900.0);
         DISTANCE_TO_RPM_MAP.put(4.5, 3050.0);
         DISTANCE_TO_RPM_MAP.put(5.0, 3275.0);
     }
@@ -31,5 +31,5 @@ public final class ShooterConstants {
     public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
     public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);
 
-    public static final double kRpmTolerance = 200;
+    public static final double kRpmTolerance = 70.0;
 }

@@ -27,7 +27,7 @@ public final class VisionConstants {
     public static final double kP = 5;
     public static final double kI = 0.01;
     public static final double kD = 0.005;
-    public static final double kToleranceRad = Math.toRadians(5);
+    public static final double kToleranceRad = Math.toRadians(1.5);
     public static double kMaxOmegaRadPerSec = 5;
   }
 }
