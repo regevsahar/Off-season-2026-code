@@ -1,5 +1,7 @@
 package frc.robot.subsystems.Coneveyance;
 
+import com.ctre.phoenix6.StatusCode;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -13,6 +15,19 @@ public class ConveyanceSUB extends SubsystemBase {
 
   public ConveyanceSUB() {
     conveyanceMotor = new TalonFX(ConveyanceConstants.CONVEYANCE_MOTOR_ID, Constants.CanivoreName);
+
+    CurrentLimitsConfigs currentLimits = new CurrentLimitsConfigs();
+    currentLimits.SupplyCurrentLimit = 30.0;
+    currentLimits.SupplyCurrentLimitEnable = true;
+    currentLimits.StatorCurrentLimit = 60.0;
+    currentLimits.StatorCurrentLimitEnable = true;
+
+    for (int i = 0; i < 5; i++) {
+      StatusCode status = conveyanceMotor.getConfigurator().apply(currentLimits);
+      if (status.isOK()) {
+        break;
+      }
+    }
   }
 
   public void setSpeed(double speedVolts) {
@@ -28,11 +43,9 @@ public class ConveyanceSUB extends SubsystemBase {
   }
 
   public void stop() {
-    conveyanceMotor.stopMotor();;
+    conveyanceMotor.stopMotor();
   }
 
   @Override
-  public void periodic() {
-    // This method will be called once per scheduler run
-  }
+  public void periodic() {}
 }

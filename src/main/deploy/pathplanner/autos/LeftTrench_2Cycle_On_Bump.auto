@@ -11,7 +11,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "LT_To_Fuel"
+                  "pathName": "LT_OnBump_To_Fuel"
                 }
               },
               {
@@ -43,7 +43,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "LT_Fuel_To_Shoot"
+                  "pathName": "LT_OnBumpl_Fuel_To_Shoot"
                 }
               },
               {
@@ -81,7 +81,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "LT_Shoot_To_Fuel"
+                  "pathName": "LT_OnBump_Shoot_To_Fuel"
                 }
               },
               {
@@ -113,7 +113,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "LT_Fuel_To_Shoot_2nd"
+                  "pathName": "LT_OnBump_Fuel_To_Shoot_2nd"
                 }
               },
               {
@@ -147,7 +147,7 @@
       ]
     }
   },
-  "resetOdom": true,
+  "resetOdom": false,
   "folder": null,
   "choreoAuto": false
 }

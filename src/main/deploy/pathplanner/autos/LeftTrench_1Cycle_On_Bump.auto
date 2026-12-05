@@ -11,7 +11,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "RT_To_Fuel"
+                  "pathName": "LT_OnBump_To_Fuel"
                 }
               },
               {
@@ -43,7 +43,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "RT_Fuel_To_Shoot"
+                  "pathName": "LT_OnBumpl_Fuel_To_Shoot"
                 }
               },
               {
@@ -77,7 +77,7 @@
       ]
     }
   },
-  "resetOdom": true,
+  "resetOdom": false,
   "folder": null,
   "choreoAuto": false
 }

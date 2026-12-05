@@ -11,8 +11,8 @@ public final class IntakeConstants {
     public static final TunableNumber kIntakeS = new TunableNumber("Intake/Real/kS", 0.0);
     public static final TunableNumber kIntakeA = new TunableNumber("Intake/Real/kA", 0.0);
     public static final TunableNumber kIntakeV = new TunableNumber("Intake/Real/kV", 0.0);
+    public static final TunableNumber kIntakeMaxVolts = new TunableNumber("Intake/Real/MaxVolts", 4.0);
 
-    
     public static final double closeTargetPosition = 0.0;
     public static final double openTargetPosition = 5.0;
 
@@ -22,6 +22,4 @@ public final class IntakeConstants {
 
     public static final double kIntakeStallThreshold = 40.0;
     public static final double kTolerance = 0.05;
-
-
 }

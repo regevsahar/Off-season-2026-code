@@ -17,6 +17,7 @@ import frc.robot.subsystems.IntakeExtender.IntakeSUB;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceConstants;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class InterpolationTestAutomation extends ParallelCommandGroup {
   public InterpolationTestAutomation(
@@ -28,17 +29,20 @@ public class InterpolationTestAutomation extends ParallelCommandGroup {
       CommandSwerveDrivetrain drivetrain) {
 
     Debouncer readyDebouncer = new Debouncer(0.08, DebounceType.kRising);
+    AtomicBoolean isFeeding = new AtomicBoolean(false);
 
     addCommands(
         new ShooterInterpolationTestCMD(shooter),
         new HoodInterpolationTestCMD(hood),
         Commands.run(
                 () -> {
-                  boolean isReady =
-                      readyDebouncer.calculate(shooter.isAtTarget() && hood.isAtTarget());
-                  SmartDashboard.putBoolean("Shooter/IsFeeding", isReady);
+                  if (readyDebouncer.calculate(shooter.isAtTarget() && hood.isAtTarget())) {
+                    isFeeding.set(true);
+                  }
+                  boolean feeding = isFeeding.get();
+                  SmartDashboard.putBoolean("Shooter/IsFeeding", feeding);
 
-                  if (isReady) {
+                  if (feeding) {
                     conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
                     shooterConveyance.setVoltage(
                         ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
@@ -49,11 +53,16 @@ public class InterpolationTestAutomation extends ParallelCommandGroup {
                 },
                 conveyance,
                 shooterConveyance)
-            .beforeStarting(() -> readyDebouncer.calculate(false))
+            .beforeStarting(
+                () -> {
+                  isFeeding.set(false);
+                  readyDebouncer.calculate(false);
+                })
             .finallyDo(
                 () -> {
                   conveyance.stop();
                   shooterConveyance.stop();
+                  isFeeding.set(false);
                   readyDebouncer.calculate(false);
                   SmartDashboard.putBoolean("Shooter/IsFeeding", false);
                 }),

@@ -5,6 +5,7 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
+import frc.lib.util.FieldUtils.FieldPoses;
 import frc.robot.subsystems.MBSubsystem;
 import frc.robot.subsystems.Vision.VisionConstants.AlignToPoseConstants;
 import org.littletonrobotics.junction.Logger;
@@ -51,6 +52,15 @@ public class AlignToPoseSub extends MBSubsystem {
     return omega;
   }
 
+  public boolean isAlignedToHub(Pose2d currentPose) {
+    Translation2d hubPos = FieldPoses.getHubPosByAliiance();
+    double dx = hubPos.getX() - currentPose.getX();
+    double dy = hubPos.getY() - currentPose.getY();
+    double angleToTarget = Math.atan2(dy, dx);
+    double error = MathUtil.angleModulus(angleToTarget - currentPose.getRotation().getRadians());
+    return Math.abs(error) <= AlignToPoseConstants.kToleranceRad;
+  }
+
   public boolean atSetpoint() {
     return pidController.atSetpoint();
   }
@@ -67,6 +77,5 @@ public class AlignToPoseSub extends MBSubsystem {
   @Override
   public void subsystemPeriodic() {
     Logger.recordOutput("AlignToPoseSubsystem/isAtSetpoint", atSetpoint());
-    // This method will be called once per scheduler run
   }
 }

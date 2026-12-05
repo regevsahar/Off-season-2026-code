@@ -8,12 +8,16 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.lib.util.AdaptiveDriverController;
 import frc.lib.util.MapFiltering.FieldGridLoader;
 import frc.lib.util.MapFiltering.GridMap;
@@ -40,12 +44,7 @@ import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceSUB;
 import frc.robot.subsystems.Vision.AlignToPoseSub;
 import frc.robot.subsystems.Vision.VisionConstants.CameraConstants;
 import frc.robot.subsystems.Vision.VisionSub;
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
+import frc.robot.commands.Automations.BackupShooterAutomation;
 
 public class RobotContainer {
 
@@ -100,14 +99,16 @@ public class RobotContainer {
     // ------------------ Automations ------------------ //
 
     private final ShooterAutomation shooterAutomation =
-        new ShooterAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
+        new ShooterAutomation(
+            shooter, hooder, conveyance, shooterConveyance, intake, drivetrain, AlignToPoseSub);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
     private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
     private final InterpolationTestAutomation interpolationTestAutomation =
-    new InterpolationTestAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
+        new InterpolationTestAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
+    private final BackupShooterAutomation backupShooterAutomation =
+        new BackupShooterAutomation(shooter, conveyance, shooterConveyance, intake);
 
-    
     public RobotContainer() {
         fieldGrid = FieldGridLoader.load("FieldGrid.json");
         registerNamedCommands();
@@ -122,7 +123,13 @@ public class RobotContainer {
             "Shoot",
             new ParallelCommandGroup(
                 new ShooterAutomation(
-                    shooter, hooder, conveyance, shooterConveyance, intake, drivetrain),
+                    shooter,
+                    hooder,
+                    conveyance,
+                    shooterConveyance,
+                    intake,
+                    drivetrain,
+                    AlignToPoseSub),
                 new AlignToHubCMD(drivetrain, AlignToPoseSub)));
         NamedCommands.registerCommand("Return", Commands.idle());
     }
@@ -151,15 +158,16 @@ public class RobotContainer {
             point.withModuleDirection(new Rotation2d(-driver.getLeftYDriver(), -driver.getLeftXDriver()))
         ));
 
-        driver.backButton().and(driver.yButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        driver.backButton().and(driver.xButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        driver.startButton().and(driver.yButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        driver.startButton().and(driver.xButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        // SysId disabled for competition safety
+        // driver.backButton().and(driver.yButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
+        // driver.backButton().and(driver.xButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
+        // driver.startButton().and(driver.yButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
+        // driver.startButton().and(driver.xButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
 
         driver.leftBumperButton().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
 
-        driver.rightTriggerButton().whileTrue(alignToHub);
+        driver.rightTriggerButton().or(operator.R2()).whileTrue(alignToHub);
     }
 
     private void configureOperator() {
@@ -167,8 +175,7 @@ public class RobotContainer {
         operator.L1().whileTrue(outakeAutomation);
 
         operator.R2().whileTrue(shooterAutomation);
-        operator.R2().and(driver.rightTriggerButton().negate())
-            .whileTrue(drivetrain.applyRequest(() -> brake));
+        operator.triangle().whileTrue(backupShooterAutomation);
 
         operator.square().onFalse(closeIntake);
         operator.circle().whileTrue(openIntake);

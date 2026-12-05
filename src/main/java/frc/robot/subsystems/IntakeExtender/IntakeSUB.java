@@ -21,9 +21,9 @@ public class IntakeSUB extends SubsystemBase {
   private PositionVoltage positionControl = new PositionVoltage(0);
 
   public IntakeSUB() {
-    intakeMotor = 
-      new TalonFX(IntakeConstants.INTAKE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
-    
+    intakeMotor =
+        new TalonFX(IntakeConstants.INTAKE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+
     configureTalonFX();
     resetPosition();
     setTargetPosition(IntakeConstants.closeTargetPosition);
@@ -41,6 +41,15 @@ public class IntakeSUB extends SubsystemBase {
     talonFXConfig.Slot0.kS = IntakeConstants.kIntakeS.get();
     talonFXConfig.Slot0.kV = IntakeConstants.kIntakeV.get();
     talonFXConfig.Slot0.kA = IntakeConstants.kIntakeA.get();
+
+    double maxVolts = Math.abs(IntakeConstants.kIntakeMaxVolts.get());
+    talonFXConfig.Voltage.PeakForwardVoltage = maxVolts;
+    talonFXConfig.Voltage.PeakReverseVoltage = -maxVolts;
+
+    talonFXConfig.CurrentLimits.SupplyCurrentLimit = 30.0;
+    talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    talonFXConfig.CurrentLimits.StatorCurrentLimit = 50.0;
+    talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
     for (int i = 0; i < 5; i++) {
       StatusCode status = intakeMotor.getConfigurator().apply(talonFXConfig);
@@ -79,22 +88,22 @@ public class IntakeSUB extends SubsystemBase {
     intakeMotor.stopMotor();
   }
 
-
   @Override
   public void periodic() {
-      if (IntakeConstants.kIntakeP.hasChanged() 
-        || IntakeConstants.kIntakeI.hasChanged() 
-        || IntakeConstants.kIntakeD.hasChanged() 
-        || IntakeConstants.kIntakeS.hasChanged() 
-        || IntakeConstants.kIntakeA.hasChanged() 
+    if (IntakeConstants.kIntakeP.hasChanged()
+        || IntakeConstants.kIntakeI.hasChanged()
+        || IntakeConstants.kIntakeD.hasChanged()
+        || IntakeConstants.kIntakeS.hasChanged()
+        || IntakeConstants.kIntakeA.hasChanged()
         || IntakeConstants.kIntakeV.hasChanged()
-        ) {
-        configureTalonFX();
-      }
+        || IntakeConstants.kIntakeMaxVolts.hasChanged()) {
+      configureTalonFX();
+    }
 
-      
-      SmartDashboard.putNumber("Intake/currentPosition", getCurrentPosition());
-      SmartDashboard.putBoolean("Intake/isAtOpenTarget", isAtTargetPosition(IntakeConstants.openTargetPosition  ));
-      SmartDashboard.putBoolean("Intake/isAtCloseTarget", isAtTargetPosition(IntakeConstants.closeTargetPosition));
+    SmartDashboard.putNumber("Intake/currentPosition", getCurrentPosition());
+    SmartDashboard.putBoolean(
+        "Intake/isAtOpenTarget", isAtTargetPosition(IntakeConstants.openTargetPosition));
+    SmartDashboard.putBoolean(
+        "Intake/isAtCloseTarget", isAtTargetPosition(IntakeConstants.closeTargetPosition));
   }
 }

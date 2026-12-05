@@ -26,42 +26,38 @@ public class ShooterSUB extends SubsystemBase {
   private final VoltageOut voltageControl = new VoltageOut(0);
   private final SysIdRoutine m_sysIdRoutine;
   private double targetRpm = 0.0;
-  
+
   private final TalonFX rightMasterMotor;
   private final TalonFX rightSlaveMotor;
   private final TalonFX leftMotorSlave;
-  
+
   public ShooterSUB() {
-    rightMasterMotor = new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
-    rightSlaveMotor = new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
-    leftMotorSlave = new TalonFX(ShooterConstants.LEFT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+    rightMasterMotor =
+        new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+    rightSlaveMotor =
+        new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+    leftMotorSlave =
+        new TalonFX(ShooterConstants.LEFT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
 
     configMotors();
 
     leftMotorSlave.setControl(
-      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed)
-      );
-    
+        new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed));
+
     rightSlaveMotor.setControl(
-      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Aligned)
-      );
+        new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Aligned));
 
-
-
-    m_sysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(
-        null,
-        Volts.of(6),
-        null,
-        (state) -> SignalLogger.writeString("SysIdShooter_State", state.toString())
-      ), 
-      new SysIdRoutine.Mechanism(
-        (volts) -> rightMasterMotor.setControl(voltageControl.withOutput(volts.in(Volts))),
-        null,
-        this
-      )
-    );
-
+    m_sysIdRoutine =
+        new SysIdRoutine(
+            new SysIdRoutine.Config(
+                null,
+                Volts.of(6),
+                null,
+                (state) -> SignalLogger.writeString("SysIdShooter_State", state.toString())),
+            new SysIdRoutine.Mechanism(
+                (volts) -> rightMasterMotor.setControl(voltageControl.withOutput(volts.in(Volts))),
+                null,
+                this));
   }
 
   public void configMotors() {
@@ -75,10 +71,15 @@ public class ShooterSUB extends SubsystemBase {
     talonFXConfig.Slot0.kA = ShooterConstants.kShooterA.get();
     talonFXConfig.Slot0.kV = ShooterConstants.kShooterV.get();
 
+    talonFXConfig.CurrentLimits.SupplyCurrentLimit = 40.0;
+    talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    talonFXConfig.CurrentLimits.StatorCurrentLimit = 80.0;
+    talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+
     for (int i = 0; i < 5; i++) {
-    StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
-    StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
-    StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
+      StatusCode statusMaster = rightMasterMotor.getConfigurator().apply(talonFXConfig);
+      StatusCode statusRightSlave = rightSlaveMotor.getConfigurator().apply(talonFXConfig);
+      StatusCode statusLeftSlave = leftMotorSlave.getConfigurator().apply(talonFXConfig);
 
       if (statusMaster.isOK() && statusRightSlave.isOK() && statusLeftSlave.isOK()) {
         return;
@@ -139,6 +140,5 @@ public class ShooterSUB extends SubsystemBase {
     SmartDashboard.putNumber("Shooter/RPM", getCurrentRpm());
     SmartDashboard.putNumber("Shooter/TargetRPM", targetRpm);
     SmartDashboard.putBoolean("Shooter/isTarget", isAtTarget());
-
   }
 }

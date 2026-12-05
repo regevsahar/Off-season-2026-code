@@ -80,7 +80,7 @@
     "rotation": -45.0
   },
   "reversed": false,
-  "folder": "Left_Trench",
+  "folder": "Left_Trench_On_Bump",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 90.0

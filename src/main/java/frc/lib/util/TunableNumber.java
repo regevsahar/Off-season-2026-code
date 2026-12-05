@@ -50,18 +50,13 @@ public class TunableNumber {
    *
    * @param defaultValue The default value
    */
-  public void setDefault(double defaultValue) {
+ public void setDefault(double defaultValue) {
     this.defaultValue = defaultValue;
-    if (!hasDefault) {
-      hasDefault = true;
-      if (!SmartDashboard.containsKey(key)) {
-        SmartDashboard.putNumber(key, defaultValue);
-      }
-    } else {
-      if (!SmartDashboard.containsKey(key)) {
-        SmartDashboard.putNumber(key, defaultValue);
-      }
+    hasDefault = true;
+    if (!SmartDashboard.containsKey(key)) {
+      SmartDashboard.putNumber(key, defaultValue);
     }
+    this.lastValue = get();
   }
 
   /**

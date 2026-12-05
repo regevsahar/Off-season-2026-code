@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot.subsystems.Hood;
 
 import com.ctre.phoenix6.CANBus;
@@ -12,7 +8,6 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
-
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
@@ -30,9 +25,9 @@ public class HoodSUB extends SubsystemBase {
     resetPosition();
   }
 
-  public void configMotor(){
+  public void configMotor() {
     TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
-    
+
     talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     talonFXConfig.Slot0.kP = HoodConstants.kHoodP.get();
     talonFXConfig.Slot0.kI = HoodConstants.kHoodI.get();
@@ -41,7 +36,12 @@ public class HoodSUB extends SubsystemBase {
     talonFXConfig.Slot0.kA = HoodConstants.kHoodA.get();
     talonFXConfig.Slot0.kV = HoodConstants.kHoodV.get();
 
-    for (int i = 0; i < 5; i++){
+    talonFXConfig.CurrentLimits.SupplyCurrentLimit = 20.0;
+    talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    talonFXConfig.CurrentLimits.StatorCurrentLimit = 40.0;
+    talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+
+    for (int i = 0; i < 5; i++) {
       StatusCode status = hoodMotor.getConfigurator().apply(talonFXConfig);
       if (status.isOK()) {
         return;
@@ -60,9 +60,9 @@ public class HoodSUB extends SubsystemBase {
 
   public void setTargetByDistance(double distanceMeters) {
     double calculatedArc = HoodConstants.DISTANCE_TO_ARC_MAP.get(distanceMeters);
-    setTargetArc(calculatedArc);  
+    setTargetArc(calculatedArc);
   }
-  
+
   public double getCurrentPosition() {
     return hoodMotor.getPosition().getValueAsDouble();
   }
@@ -83,7 +83,6 @@ public class HoodSUB extends SubsystemBase {
     hoodMotor.setControl(dutyCycleControl.withOutput(0));
   }
 
-
   public double arcToRotations(double arc) {
     return (arc - 30) / 43.33;
   }
@@ -91,7 +90,6 @@ public class HoodSUB extends SubsystemBase {
   public double rotationsToArc(double rotations) {
     return 43.33 * rotations + 30;
   }
-
 
   @Override
   public void periodic() {
@@ -108,6 +106,5 @@ public class HoodSUB extends SubsystemBase {
     SmartDashboard.putNumber("Hood/Arc", rotationsToArc(getCurrentPosition()));
     SmartDashboard.putBoolean("Hood/isTarget", isAtTarget());
     SmartDashboard.putNumber("Hood/TargetArc", targetArc);
-
   }
 }
