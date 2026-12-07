@@ -31,6 +31,8 @@ import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
+import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
+import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
 import frc.robot.commands.Vision.AlignToHubCMD;
 import frc.robot.generated.TunerConstants;
@@ -88,6 +90,8 @@ public class RobotContainer {
     private final ShooterCMD shoot = new ShooterCMD(shooter, drivetrain);
     private final OpenIntakeCMD openIntake = new OpenIntakeCMD(intake);
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
+    private final IntakeBallRollerCMD intakeBalls = new IntakeBallRollerCMD(intakeRoller);
+    private final OutakeBallRollerCMD outakeBalls = new OutakeBallRollerCMD(intakeRoller);
     private final BallsToThroatCMD ballsToThroat = new BallsToThroatCMD(conveyance);
     private final BallsToIntakeCMD ballsToIntake = new BallsToIntakeCMD(conveyance);
     private final AlignToHubCMD alignToHub = new AlignToHubCMD(drivetrain, AlignToPoseSub);
@@ -175,15 +179,27 @@ public class RobotContainer {
         operator.L1().whileTrue(outakeAutomation);
 
         operator.R2().whileTrue(shooterAutomation);
-        // operator.triangle().whileTrue(backupShooterAutomation);
+        operator.triangle().whileTrue(backupShooterAutomation);
 
         operator.square().onFalse(closeIntake);
-        operator.circle().whileTrue(openIntake);
-        operator.R1().whileTrue(interpolationTestAutomation);
+        operator.circle().onTrue(openIntake);
+        operator.cross().whileTrue(ballsToThroat);
+        //operator.R1().whileTrue(interpolationTestAutomation);
 
+        
+
+    }
+
+    private void configOperatorTests() {
+        operator.L2().onTrue(openIntake);
+        operator.square().whileTrue(closeIntake);
+        operator.cross().whileTrue(intakeBalls);
+        operator.L1().whileTrue(outakeBalls);
         operator.triangle().whileTrue(ballsToThroat);
-        //operator.circle().whileTrue(openIntake);
+        operator.triangle().whileTrue(ballsToThroat);
 
+        operator.circle().whileTrue(openIntake);
+        
     }
 
     public Command getAutonomousCommand() {

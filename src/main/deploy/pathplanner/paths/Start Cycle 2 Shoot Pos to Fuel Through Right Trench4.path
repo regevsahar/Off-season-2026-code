@@ -1,0 +1,70 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.0,
+        "y": 1.7
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.066466666666667,
+        "y": -0.12587777777777864
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.0,
+        "y": 1.4
+      },
+      "prevControl": {
+        "x": 7.3540222222222225,
+        "y": 0.6926555555555558
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.28796680497925864,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [
+    {
+      "fieldPosition": {
+        "x": 4.5,
+        "y": 0.7
+      },
+      "rotationOffset": 0.0,
+      "minWaypointRelativePos": 0.5488833746898253,
+      "maxWaypointRelativePos": 0.8009925558312654,
+      "name": "Point Towards Zone"
+    }
+  ],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 5.0,
+    "maxAcceleration": 5.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": true
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -90.0
+  },
+  "reversed": false,
+  "folder": "Right Trench 2026 2 Cycles",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 63.0
+  },
+  "useDefaultConstraints": false
+}
