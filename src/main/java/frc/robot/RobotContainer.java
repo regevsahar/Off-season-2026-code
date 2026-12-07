@@ -175,11 +175,15 @@ public class RobotContainer {
         operator.L1().whileTrue(outakeAutomation);
 
         operator.R2().whileTrue(shooterAutomation);
-        operator.triangle().whileTrue(backupShooterAutomation);
+        // operator.triangle().whileTrue(backupShooterAutomation);
 
         operator.square().onFalse(closeIntake);
         operator.circle().whileTrue(openIntake);
         operator.R1().whileTrue(interpolationTestAutomation);
+
+        operator.triangle().whileTrue(ballsToThroat);
+        //operator.circle().whileTrue(openIntake);
+
     }
 
     public Command getAutonomousCommand() {

@@ -33,31 +33,31 @@ public class ShooterSUB extends SubsystemBase {
 
   public ShooterSUB() {
     rightMasterMotor =
-        new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+      new TalonFX(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, new CANBus(Constants.CanivoreName));
     rightSlaveMotor =
-        new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+      new TalonFX(ShooterConstants.RIGHT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
     leftMotorSlave =
-        new TalonFX(ShooterConstants.LEFT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
+      new TalonFX(ShooterConstants.LEFT_SLAVE_MOTOR_PORT, new CANBus(Constants.CanivoreName));
 
     configMotors();
 
     leftMotorSlave.setControl(
-        new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed));
+      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed));
 
     rightSlaveMotor.setControl(
-        new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Aligned));
+      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Aligned));
 
     m_sysIdRoutine =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                null,
-                Volts.of(6),
-                null,
-                (state) -> SignalLogger.writeString("SysIdShooter_State", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (volts) -> rightMasterMotor.setControl(voltageControl.withOutput(volts.in(Volts))),
-                null,
-                this));
+      new SysIdRoutine(
+        new SysIdRoutine.Config(
+          null,
+          Volts.of(6),
+          null,
+          (state) -> SignalLogger.writeString("SysIdShooter_State", state.toString())),
+        new SysIdRoutine.Mechanism(
+          (volts) -> rightMasterMotor.setControl(voltageControl.withOutput(volts.in(Volts))),
+          null,
+          this));
   }
 
   public void configMotors() {
@@ -95,12 +95,13 @@ public class ShooterSUB extends SubsystemBase {
     return m_sysIdRoutine.dynamic(direction);
   }
 
+
   public void setSpeed(double speed) {
     rightMasterMotor.setControl(dutyCycleControl.withOutput(speed));
   }
 
   public void setTargetRpm(double rpmRotations) {
-    this.targetRpm = rpmRotations;
+    targetRpm = rpmRotations;
     rightMasterMotor.setControl(velocityControl.withVelocity(targetRpm / 60));
   }
 
@@ -137,8 +138,8 @@ public class ShooterSUB extends SubsystemBase {
       configMotors();
     }
 
-    SmartDashboard.putNumber("Shooter/RPM", getCurrentRpm());
-    SmartDashboard.putNumber("Shooter/TargetRPM", targetRpm);
+    SmartDashboard.putNumber("Shooter/rpm", getCurrentRpm());
+    SmartDashboard.putNumber("Shooter/targetRpm", targetRpm);
     SmartDashboard.putBoolean("Shooter/isTarget", isAtTarget());
   }
 }

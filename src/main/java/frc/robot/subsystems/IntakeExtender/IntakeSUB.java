@@ -42,14 +42,14 @@ public class IntakeSUB extends SubsystemBase {
     talonFXConfig.Slot0.kV = IntakeConstants.kIntakeV.get();
     talonFXConfig.Slot0.kA = IntakeConstants.kIntakeA.get();
 
-    double maxVolts = Math.abs(IntakeConstants.kIntakeMaxVolts.get());
-    talonFXConfig.Voltage.PeakForwardVoltage = maxVolts;
-    talonFXConfig.Voltage.PeakReverseVoltage = -maxVolts;
+    //double maxVolts = Math.abs(IntakeConstants.kIntakeMaxVolts.get());
+    //talonFXConfig.Voltage.PeakForwardVoltage = maxVolts;
+    //talonFXConfig.Voltage.PeakReverseVoltage = -maxVolts;
 
-    talonFXConfig.CurrentLimits.SupplyCurrentLimit = 30.0;
-    talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
-    talonFXConfig.CurrentLimits.StatorCurrentLimit = 50.0;
-    talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+    //talonFXConfig.CurrentLimits.SupplyCurrentLimit = 30.0;
+    //talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    //talonFXConfig.CurrentLimits.StatorCurrentLimit = 50.0;
+    //talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
     for (int i = 0; i < 5; i++) {
       StatusCode status = intakeMotor.getConfigurator().apply(talonFXConfig);
@@ -78,10 +78,6 @@ public class IntakeSUB extends SubsystemBase {
   public boolean isAtTargetPosition(double target) {
     double error = Math.abs(target - getCurrentPosition());
     return error < IntakeConstants.kTolerance;
-  }
-
-  public boolean isStalling() {
-    return intakeMotor.getStatorCurrent().getValueAsDouble() > IntakeConstants.kIntakeStallThreshold;
   }
 
   public void stop() {

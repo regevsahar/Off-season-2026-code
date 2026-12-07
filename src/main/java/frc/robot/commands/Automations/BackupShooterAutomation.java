@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
 import frc.robot.commands.IntakeExtender.AgitateIntakeCMD;
 import frc.robot.subsystems.Coneveyance.ConveyanceConstants;
 import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
+import frc.robot.subsystems.IntakeExtender.IntakeConstants;
 import frc.robot.subsystems.IntakeExtender.IntakeSUB;
 import frc.robot.subsystems.Shooter.ShooterConstants;
 import frc.robot.subsystems.Shooter.ShooterSUB;
@@ -30,36 +31,36 @@ public class BackupShooterAutomation extends ParallelCommandGroup {
         Commands.run(() -> shooter.setTargetRpm(ShooterConstants.kBackupFixedRpm.get()), shooter)
             .finallyDo(shooter::stop),
         Commands.run(
-                () -> {
-                  if (readyDebouncer.calculate(shooter.isAtTarget())) {
+            () -> {
+                if (readyDebouncer.calculate(shooter.isAtTarget())) {
                     isFeeding.set(true);
-                  }
-                  boolean feeding = isFeeding.get();
-                  SmartDashboard.putBoolean("Shooter/IsFeeding", feeding);
-
-                  if (feeding) {
+                }
+                boolean feeding = isFeeding.get();
+                SmartDashboard.putBoolean("Shooter/IsFeeding", feeding);
+                if (feeding) {
                     conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
                     shooterConveyance.setVoltage(
-                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
-                  } else {
+                    ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
+                } else {
                     conveyance.stop();
                     shooterConveyance.stop();
-                  }
-                },
-                conveyance,
-                shooterConveyance)
+                }
+            },
+            conveyance,
+            shooterConveyance)
             .beforeStarting(
                 () -> {
-                  isFeeding.set(false);
-                  readyDebouncer.calculate(false);
+                    isFeeding.set(false);
+                    readyDebouncer.calculate(false);
                 })
             .finallyDo(
                 () -> {
-                  conveyance.stop();
-                  shooterConveyance.stop();
-                  isFeeding.set(false);
-                  readyDebouncer.calculate(false);
-                  SmartDashboard.putBoolean("Shooter/IsFeeding", false);
+                    intake.setTargetPosition(IntakeConstants.closeTargetPosition);
+                    conveyance.stop();
+                    shooterConveyance.stop();
+                    isFeeding.set(false);
+                    readyDebouncer.calculate(false);
+                    SmartDashboard.putBoolean("Shooter/IsFeeding", false);
                 }),
         new WaitUntilCommand(isFeeding::get).andThen(new AgitateIntakeCMD(intake)));
   }

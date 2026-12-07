@@ -17,7 +17,7 @@ public class HoodSUB extends SubsystemBase {
   private final PositionVoltage positionControl = new PositionVoltage(0);
 
   private final TalonFX hoodMotor;
-  private double targetArc = HoodConstants.MIN_ARC;
+  public static double targetArc = HoodConstants.MIN_ARC;
 
   public HoodSUB() {
     hoodMotor = new TalonFX(HoodConstants.HOOD_MOTOR_PORT, new CANBus(Constants.CanivoreName));
@@ -75,10 +75,6 @@ public class HoodSUB extends SubsystemBase {
     hoodMotor.setPosition(0);
   }
 
-  public boolean isStalling() {
-    return hoodMotor.getStatorCurrent().getValueAsDouble() > HoodConstants.kHoodStallThreshold;
-  }
-
   public void stop() {
     hoodMotor.setControl(dutyCycleControl.withOutput(0));
   }
@@ -102,9 +98,9 @@ public class HoodSUB extends SubsystemBase {
       configMotor();
     }
 
-    SmartDashboard.putNumber("Hood/Rotation", getCurrentPosition());
-    SmartDashboard.putNumber("Hood/Arc", rotationsToArc(getCurrentPosition()));
-    SmartDashboard.putBoolean("Hood/isTarget", isAtTarget());
-    SmartDashboard.putNumber("Hood/TargetArc", targetArc);
+    SmartDashboard.putNumber("Hood/rotation", getCurrentPosition());
+    SmartDashboard.putNumber("Hood/arc", rotationsToArc(getCurrentPosition()));
+    SmartDashboard.putBoolean("Hood/isArcTarget", isAtTarget());
+    SmartDashboard.putNumber("Hood/targetArc", targetArc);
   }
 }

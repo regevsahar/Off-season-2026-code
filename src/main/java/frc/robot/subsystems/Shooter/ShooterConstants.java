@@ -9,21 +9,21 @@ public final class ShooterConstants {
 
     static {
         // distance -> rpm
-        DISTANCE_TO_RPM_MAP.put(1.5, 2250.0);
-        DISTANCE_TO_RPM_MAP.put(2.0, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(2.5, 2300.0);
-        DISTANCE_TO_RPM_MAP.put(3.0, 2540.0);
-        DISTANCE_TO_RPM_MAP.put(3.5, 2650.0);
-        DISTANCE_TO_RPM_MAP.put(4.0, 2900.0);
-        DISTANCE_TO_RPM_MAP.put(4.5, 3050.0);
-        DISTANCE_TO_RPM_MAP.put(5.0, 3275.0);
+        DISTANCE_TO_RPM_MAP.put(1.5, 2300.0);
+        DISTANCE_TO_RPM_MAP.put(2.0, 2400.0);
+        DISTANCE_TO_RPM_MAP.put(2.5, 2530.0);
+        DISTANCE_TO_RPM_MAP.put(3.0, 2800.0);
+        DISTANCE_TO_RPM_MAP.put(3.5, 3300.0);
+        DISTANCE_TO_RPM_MAP.put(4.0, 3575.0);
+        DISTANCE_TO_RPM_MAP.put(4.5, 3775.0);
+        DISTANCE_TO_RPM_MAP.put(5.0, 3900.0);
     }
 
 
     public final static int RIGHT_MASTER_MOTOR_PORT = 17;
     public final static int RIGHT_SLAVE_MOTOR_PORT = 16;
     public final static int LEFT_SLAVE_MOTOR_PORT = 3;
-    public final static TunableNumber targetRpm = new TunableNumber("targetRpm", 0.0);
+    public final static TunableNumber manualTargetRpm = new TunableNumber("Shooter/ManualTargetRpm", 0.0);
     public final static TunableNumber kBackupFixedRpm = new TunableNumber("Shooter/BackupFixedRpm", 2250.0);
     public final static TunableNumber kShooterP = new TunableNumber("Shooter/Real/kP", 0.105);
     public final static TunableNumber kShooterI = new TunableNumber("Shooter/Real/kI", 0.0);

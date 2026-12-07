@@ -14,6 +14,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Coneveyance.ConveyanceConstants;
 import frc.robot.subsystems.Coneveyance.ConveyanceSUB;
 import frc.robot.subsystems.Hood.HoodSUB;
+import frc.robot.subsystems.IntakeExtender.IntakeConstants;
 import frc.robot.subsystems.IntakeExtender.IntakeSUB;
 import frc.robot.subsystems.Shooter.ShooterSUB;
 import frc.robot.subsystems.ShooterConeyance.ShooterConveyanceConstants;
@@ -25,62 +26,60 @@ public class ShooterAutomation extends ParallelCommandGroup {
   private static final double kAlignTimeoutSeconds = 1.2;
 
   public ShooterAutomation(
-      ShooterSUB shooter,
-      HoodSUB hood,
-      ConveyanceSUB conveyance,
-      ShooterConveyanceSUB shooterConveyance,
-      IntakeSUB intake,
-      CommandSwerveDrivetrain drivetrain,
-      AlignToPoseSub alignToPoseSub) {
+    ShooterSUB shooter,
+    HoodSUB hood,
+    ConveyanceSUB conveyance,
+    ShooterConveyanceSUB shooterConveyance,
+    IntakeSUB intake,
+    CommandSwerveDrivetrain drivetrain,
+    AlignToPoseSub alignToPoseSub) {
 
     Debouncer readyDebouncer = new Debouncer(0.08, DebounceType.kRising);
     AtomicBoolean isFeeding = new AtomicBoolean(false);
     Timer alignTimeoutTimer = new Timer();
 
     addCommands(
-        new ShooterCMD(shooter, drivetrain),
-        new HoodCMD(hood, drivetrain),
-        Commands.run(
-                () -> {
-                  boolean isAligned =
-                      alignToPoseSub.isAlignedToHub(drivetrain.getPose())
-                          || alignTimeoutTimer.hasElapsed(kAlignTimeoutSeconds);
-                  SmartDashboard.putBoolean("Shooter/IsAligned", isAligned);
-
-                  if (readyDebouncer.calculate(
-                      shooter.isAtTarget() && hood.isAtTarget() && isAligned)) {
-                    isFeeding.set(true);
-                  }
-                  boolean feeding = isFeeding.get();
-                  SmartDashboard.putBoolean("Shooter/IsFeeding", feeding);
-
-                  if (feeding) {
-                    conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
-                    shooterConveyance.setVoltage(
-                        ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
-                  } else {
-                    conveyance.stop();
-                    shooterConveyance.stop();
-                  }
-                },
-                conveyance,
-                shooterConveyance)
-            .beforeStarting(
-                () -> {
-                  isFeeding.set(false);
-                  readyDebouncer.calculate(false);
-                  alignTimeoutTimer.restart();
-                })
-            .finallyDo(
-                () -> {
-                  conveyance.stop();
-                  shooterConveyance.stop();
-                  isFeeding.set(false);
-                  readyDebouncer.calculate(false);
-                  alignTimeoutTimer.stop();
-                  SmartDashboard.putBoolean("Shooter/IsFeeding", false);
-                  SmartDashboard.putBoolean("Shooter/IsAligned", false);
-                }),
-        new WaitUntilCommand(isFeeding::get).andThen(new AgitateIntakeCMD(intake)));
+      new ShooterCMD(shooter, drivetrain),
+      new HoodCMD(hood, drivetrain),
+      Commands.run(
+        () -> {
+          boolean isAligned =
+            alignToPoseSub.isAlignedToHub(drivetrain.getPose())
+              || alignTimeoutTimer.hasElapsed(kAlignTimeoutSeconds);
+          SmartDashboard.putBoolean("Shooter/IsAligned", isAligned);
+          if (readyDebouncer.calculate(shooter.isAtTarget() && hood.isAtTarget() && isAligned)) {
+            isFeeding.set(true);
+          }
+          boolean feeding = isFeeding.get();
+          SmartDashboard.putBoolean("Shooter/IsFeeding", feeding);
+          if (feeding) {
+            conveyance.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
+            shooterConveyance.setVoltage(
+              ShooterConveyanceConstants.shooterConveyanceMotorsSpeedVolts);
+          } else {
+            conveyance.stop();
+            shooterConveyance.stop();
+          }
+        },
+        conveyance,
+        shooterConveyance)
+          .beforeStarting(
+            () -> {
+              isFeeding.set(false);
+              readyDebouncer.calculate(false);
+              alignTimeoutTimer.restart();
+            })
+          .finallyDo(
+            () -> {
+              intake.setTargetPosition(IntakeConstants.closeTargetPosition);
+              conveyance.stop();
+              shooterConveyance.stop();
+              isFeeding.set(false);
+              readyDebouncer.calculate(false);
+              alignTimeoutTimer.stop();
+              SmartDashboard.putBoolean("Shooter/IsFeeding", false);
+              SmartDashboard.putBoolean("Shooter/IsAligned", false);
+            }),
+      new WaitUntilCommand(isFeeding::get).andThen(new AgitateIntakeCMD(intake)));
   }
 }
