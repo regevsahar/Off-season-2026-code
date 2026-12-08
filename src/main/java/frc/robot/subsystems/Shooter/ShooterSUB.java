@@ -41,11 +41,12 @@ public class ShooterSUB extends SubsystemBase {
 
     configMotors();
 
-    leftMotorSlave.setControl(
-      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed));
-
     rightSlaveMotor.setControl(
       new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Aligned));
+
+    leftMotorSlave.setControl(
+      new Follower(ShooterConstants.RIGHT_MASTER_MOTOR_PORT, MotorAlignmentValue.Opposed));
+    
 
     m_sysIdRoutine =
       new SysIdRoutine(
@@ -73,7 +74,7 @@ public class ShooterSUB extends SubsystemBase {
 
     talonFXConfig.CurrentLimits.SupplyCurrentLimit = 40.0;
     talonFXConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
-    talonFXConfig.CurrentLimits.StatorCurrentLimit = 80.0;
+    talonFXConfig.CurrentLimits.StatorCurrentLimit = 50.0;
     talonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
     for (int i = 0; i < 5; i++) {

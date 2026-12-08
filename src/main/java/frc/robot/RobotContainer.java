@@ -23,17 +23,18 @@ import frc.lib.util.MapFiltering.FieldGridLoader;
 import frc.lib.util.MapFiltering.GridMap;
 import frc.robot.commands.Automations.IntakeAutomation;
 import frc.robot.commands.Automations.InterpolationTestAutomation;
-import frc.robot.commands.Automations.OpenAndCloseIntakeAutomations;
 import frc.robot.commands.Automations.OutakeAutomation;
 import frc.robot.commands.Automations.ShooterAutomation;
 import frc.robot.commands.Conveyance.BallsToIntakeCMD;
 import frc.robot.commands.Conveyance.BallsToThroatCMD;
 import frc.robot.commands.Hood.HoodCMD;
+import frc.robot.commands.Hood.HoodInterpolationTestCMD;
 import frc.robot.commands.IntakeExtender.CloseIntakeCMD;
 import frc.robot.commands.IntakeExtender.OpenIntakeCMD;
 import frc.robot.commands.IntakeRoller.IntakeBallRollerCMD;
 import frc.robot.commands.IntakeRoller.OutakeBallRollerCMD;
 import frc.robot.commands.Shooter.ShooterCMD;
+import frc.robot.commands.Shooter.ShooterInterpolationTestCMD;
 import frc.robot.commands.Vision.AlignToHubCMD;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -87,7 +88,9 @@ public class RobotContainer {
     // ------------------ Commands ------------------ //
 
     private final HoodCMD hood = new HoodCMD(hooder, drivetrain);
+    private final HoodInterpolationTestCMD hoodTest = new HoodInterpolationTestCMD(hooder);
     private final ShooterCMD shoot = new ShooterCMD(shooter, drivetrain);
+    private final ShooterInterpolationTestCMD shooterTest = new ShooterInterpolationTestCMD(shooter);
     private final OpenIntakeCMD openIntake = new OpenIntakeCMD(intake);
     private final CloseIntakeCMD closeIntake = new CloseIntakeCMD(intake);
     private final IntakeBallRollerCMD intakeBalls = new IntakeBallRollerCMD(intakeRoller);
@@ -107,7 +110,6 @@ public class RobotContainer {
             shooter, hooder, conveyance, shooterConveyance, intake, drivetrain, AlignToPoseSub);
     private final IntakeAutomation intakeAutomation = new IntakeAutomation(intake, intakeRoller);
     private final OutakeAutomation outakeAutomation = new OutakeAutomation(intake, intakeRoller, conveyance);
-    private final OpenAndCloseIntakeAutomations openAndCloseIntakeAutomations = new OpenAndCloseIntakeAutomations(intake);
     private final InterpolationTestAutomation interpolationTestAutomation =
         new InterpolationTestAutomation(shooter, hooder, conveyance, shooterConveyance, intake, drivetrain);
     private final BackupShooterAutomation backupShooterAutomation =
@@ -140,7 +142,7 @@ public class RobotContainer {
 
     private void configureBindings() {
         configsDriver();
-        configureOperator();
+        configOperatorTests();
     }
 
     private void configsDriver() {
@@ -174,7 +176,7 @@ public class RobotContainer {
         driver.rightTriggerButton().or(operator.R2()).whileTrue(alignToHub);
     }
 
-    private void configureOperator() {
+    private void configuOperator() {
         operator.L2().whileTrue(intakeAutomation);
         operator.L1().whileTrue(outakeAutomation);
 
@@ -191,15 +193,24 @@ public class RobotContainer {
     }
 
     private void configOperatorTests() {
-        operator.L2().onTrue(openIntake);
-        operator.square().whileTrue(closeIntake);
-        operator.cross().whileTrue(intakeBalls);
-        operator.L1().whileTrue(outakeBalls);
-        operator.triangle().whileTrue(ballsToThroat);
-        operator.triangle().whileTrue(ballsToThroat);
 
-        operator.circle().whileTrue(openIntake);
-        
+        operator.povUp().whileTrue(openIntake);
+        operator.povDown().whileTrue(closeIntake);
+
+        operator.square().whileTrue(intakeBalls);
+        operator.circle().whileTrue(outakeBalls);
+
+        operator.triangle().whileTrue(ballsToThroat);
+        operator.cross().whileTrue(ballsToIntake);
+
+        operator.povRight().whileTrue(hoodTest);
+        operator.povLeft().whileTrue(shooterTest);
+
+
+        operator.L2().whileTrue(intakeAutomation);
+        operator.L1().whileTrue(outakeAutomation);
+        operator.R2().whileTrue(shooterAutomation);
+        operator.R1().whileTrue(interpolationTestAutomation);
     }
 
     public Command getAutonomousCommand() {

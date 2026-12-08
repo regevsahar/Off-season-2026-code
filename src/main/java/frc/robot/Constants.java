@@ -8,6 +8,9 @@ public final class Constants {
 
     public static final int kOperatorControllerPort = 1;
 
+    public static final double kstall = 50.0;
+    public static final double kfree = 10.0;
+
     public static final class SwerveConstants {
         public static final double trackWidth = 0.558;
         public static final double wheelBase = 0.558;
