@@ -21,6 +21,7 @@ public class BallsToThroatCMD extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
+    System.out.println("Conveyance - BallsToThroatCMD, is starting");
     conveyanceSub.ballsToThroat(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
   }
 

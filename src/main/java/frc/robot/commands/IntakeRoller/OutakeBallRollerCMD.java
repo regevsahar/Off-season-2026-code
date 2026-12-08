@@ -14,7 +14,7 @@ public class OutakeBallRollerCMD extends Command {
 
   @Override
   public void initialize() {
-    System.out.println("Command Intake Roller is ON");
+    System.out.println("IntakeRoller - OutakeBallRollerCMD, is starting");
   }
 
   @Override

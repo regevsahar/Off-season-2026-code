@@ -13,7 +13,9 @@ public class HoodInterpolationTestCMD extends Command {
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    System.out.println("Hood - HoodInterpolationTestCMD, is starting");
+  }
 
   @Override
   public void execute() {

@@ -29,7 +29,7 @@ public class InterpolationTestAutomation extends ParallelCommandGroup {
     IntakeSUB intake,
     CommandSwerveDrivetrain drivetrain) {
 
-    Debouncer readyDebouncer = new Debouncer(2.08, DebounceType.kRising);
+    Debouncer readyDebouncer = new Debouncer(0.02, DebounceType.kRising);
     AtomicBoolean isFeeding = new AtomicBoolean(false);
 
     addCommands(

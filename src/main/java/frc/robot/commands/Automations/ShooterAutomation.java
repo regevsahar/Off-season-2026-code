@@ -34,7 +34,7 @@ public class ShooterAutomation extends ParallelCommandGroup {
     CommandSwerveDrivetrain drivetrain,
     AlignToPoseSub alignToPoseSub) {
 
-    Debouncer readyDebouncer = new Debouncer(2.08, DebounceType.kRising);
+    Debouncer readyDebouncer = new Debouncer(0.02, DebounceType.kRising);
     AtomicBoolean isFeeding = new AtomicBoolean(false);
     Timer alignTimeoutTimer = new Timer();
 

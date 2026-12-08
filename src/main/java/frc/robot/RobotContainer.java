@@ -137,12 +137,12 @@ public class RobotContainer {
                     drivetrain,
                     AlignToPoseSub),
                 new AlignToHubCMD(drivetrain, AlignToPoseSub)));
-        NamedCommands.registerCommand("Return", Commands.idle());
+        NamedCommands.registerCommand("Eject", outakeBalls);
     }
 
     private void configureBindings() {
         configsDriver();
-        configOperatorTests();
+        configuOperator();
     }
 
     private void configsDriver() {
@@ -168,7 +168,7 @@ public class RobotContainer {
         // driver.backButton().and(driver.yButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
         // driver.backButton().and(driver.xButton()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
         // driver.startButton().and(driver.yButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        // driver.startButton().and(driver.xButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        // driver.startButton(                                              ).and(driver.xButton()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
 
         driver.leftBumperButton().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
@@ -186,7 +186,7 @@ public class RobotContainer {
         operator.square().onFalse(closeIntake);
         operator.circle().onTrue(openIntake);
         operator.cross().whileTrue(ballsToThroat);
-        operator.R1().whileTrue(interpolationTestAutomation);
+        // operator.R1().whileTrue(interpolationTestAutomation);
 
         
 

@@ -13,7 +13,9 @@ public class ShooterConveyanceCMD extends Command {
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    System.out.println("ShooterConveyance - ShooterConveyanceCMD, is starting");
+  }
 
   @Override
   public void execute() {

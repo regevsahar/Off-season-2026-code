@@ -17,6 +17,7 @@ public class AgitateIntakeCMD extends Command {
 
   @Override
   public void initialize() {
+    System.out.println("IntakeExtender - AgitateIntakeCMD, is starting");
     movingToOpen = true;
     timer.restart();
   }

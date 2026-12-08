@@ -17,7 +17,9 @@ public class HoodCMD extends Command {
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    System.out.println("Hood - HoodCMD, is starting");
+  }
 
   @Override
   public void execute() {

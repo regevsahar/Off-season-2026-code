@@ -16,7 +16,9 @@ public class ShooterCMD extends Command {
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    System.out.println("Shooter - ShooterCMD, is starting");
+  }
 
   @Override
   public void execute() {

@@ -26,6 +26,7 @@ public class AlignToHubCMD extends Command {
 
   @Override
   public void initialize() {
+    System.out.println("Vision is onnnnnnnn!!!");
     alignToPoseSub.resetToCurrent(drivetrain.getPose());
   }
 

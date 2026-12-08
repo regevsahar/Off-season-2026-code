@@ -15,7 +15,7 @@ public class CloseIntakeCMD extends Command {
 
   @Override
   public void initialize() {
-    System.out.println("Command Close is ON");
+    System.out.println("IntakeExtender - CloseIntakeCMD, is starting");
   }
 
   @Override

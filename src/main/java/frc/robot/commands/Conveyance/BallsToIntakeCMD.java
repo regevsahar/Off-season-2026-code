@@ -21,6 +21,7 @@ public class BallsToIntakeCMD extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
+    System.out.println("Conveyance - BallsToIntakeCMD, is starting");
     conveyanceSub.ballsToIntake(ConveyanceConstants.CONVEYANCE_SPEED_VOLTS);
   }
 

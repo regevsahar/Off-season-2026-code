@@ -13,7 +13,9 @@ public class ShooterInterpolationTestCMD extends Command {
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    System.out.println("Shooter - ShooterInterpolationTestCMD, is starting");
+  }
 
   @Override
   public void execute() {
