@@ -25,7 +25,7 @@
       },
       "nextControl": {
         "x": 5.2492222222222225,
-        "y": 0.5562333333333325
+        "y": 0.5562333333333326
       },
       "isLocked": false,
       "linkedName": null
@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 3.056722222222222,
-        "y": 0.16645555555555402
+        "y": 0.16645555555555358
       },
       "nextControl": null,
       "isLocked": false,
@@ -80,17 +80,17 @@
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 720.0,
     "nominalVoltage": 12.0,
-    "unlimited": true
+    "unlimited": false
   },
   "goalEndState": {
     "velocity": 0,
     "rotation": 52.0
   },
   "reversed": false,
-  "folder": "Right Trench 2026 2 Cycles",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": -90.0
   },
-  "useDefaultConstraints": false
+  "useDefaultConstraints": true
 }

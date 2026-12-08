@@ -50,7 +50,7 @@
     "rotation": 35.0
   },
   "reversed": false,
-  "folder": "Middle 2026",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": 45.0

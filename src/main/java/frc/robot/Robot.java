@@ -63,7 +63,7 @@ public class Robot extends LoggedRobot {
     public void robotPeriodic() {
         m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run();
-
+        GameDataUtil.publishGameState();
         Pose2d robotPose = m_robotContainer.drivetrain.getPose();
         boolean isInRedZone = m_robotContainer.fieldGrid.onForbiddenArea(robotPose);
         Logger.recordOutput("Grid/IsRedZone", isInRedZone);

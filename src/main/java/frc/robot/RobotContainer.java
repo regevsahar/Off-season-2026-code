@@ -184,7 +184,7 @@ public class RobotContainer {
         operator.square().onFalse(closeIntake);
         operator.circle().onTrue(openIntake);
         operator.cross().whileTrue(ballsToThroat);
-        //operator.R1().whileTrue(interpolationTestAutomation);
+        operator.R1().whileTrue(interpolationTestAutomation);
 
         
 

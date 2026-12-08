@@ -140,6 +140,6 @@
     }
   },
   "resetOdom": true,
-  "folder": "2026 right trench",
+  "folder": null,
   "choreoAuto": false
 }

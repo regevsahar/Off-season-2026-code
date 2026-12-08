@@ -16,7 +16,7 @@ public class HoodConstants {
     public static final TunableNumber kHoodA = new TunableNumber("Hood/Real/kA", 0.0);
     public static final double kHoodStallThreshold = 40.0;
 
-    public static final double kArcTolerance = 1.5;
+    public static final double kArcTolerance = 3;
 
     public static final InterpolatingDoubleTreeMap DISTANCE_TO_ARC_MAP =
       new InterpolatingDoubleTreeMap();

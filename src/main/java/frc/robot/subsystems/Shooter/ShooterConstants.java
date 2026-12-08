@@ -32,5 +32,5 @@ public final class ShooterConstants {
     public final static TunableNumber kShooterA = new TunableNumber("Shooter/Real/kA", 0.03);
     public final static TunableNumber kShooterV = new TunableNumber("Shooter/Real/kV", 0.125);
 
-    public static final double kRpmTolerance = 150;
+    public static final double kRpmTolerance = 200;
 }

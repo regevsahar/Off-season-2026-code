@@ -24,7 +24,7 @@ public class BackupShooterAutomation extends ParallelCommandGroup {
       ShooterConveyanceSUB shooterConveyance,
       IntakeSUB intake) {
 
-    Debouncer readyDebouncer = new Debouncer(0.08, DebounceType.kRising);
+    Debouncer readyDebouncer = new Debouncer(2.08, DebounceType.kRising);
     AtomicBoolean isFeeding = new AtomicBoolean(false);
 
     addCommands(

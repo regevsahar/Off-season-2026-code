@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.4,
-        "y": 7.4
+        "x": 3.5991440798858774,
+        "y": 7.392582025677603
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.92158888888889,
-        "y": 7.484533333333332
+        "x": 5.120732968774767,
+        "y": 7.477115359010935
       },
       "isLocked": false,
       "linkedName": null
@@ -28,16 +28,21 @@
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.34968017057569106,
+      "rotationDegrees": 0.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [
     {
       "fieldPosition": {
         "x": 4.5,
-        "y": 7.4
+        "y": 4.7
       },
       "rotationOffset": 0.0,
-      "minWaypointRelativePos": 0.20148883374690246,
+      "minWaypointRelativePos": 0.5,
       "maxWaypointRelativePos": 0.8049627791563284,
       "name": "Point Towards Zone"
     }
@@ -48,18 +53,18 @@
     "maxAcceleration": 5.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 720.0,
-    "nominalVoltage": 13.0,
-    "unlimited": true
+    "nominalVoltage": 12.0,
+    "unlimited": false
   },
   "goalEndState": {
     "velocity": 0,
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": "Left Trench 2026 2 Cycles",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": 0.0
   },
-  "useDefaultConstraints": false
+  "useDefaultConstraints": true
 }
